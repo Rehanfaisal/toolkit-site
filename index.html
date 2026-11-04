@@ -732,7 +732,7 @@ setTimeout(function () {
 	});
 
 	// Paddle appends ?_ptxn=<transaction id> to the success URL.
-	var ACTIVATE_URL = "https://us-central1-YOUR_PROJECT.cloudfunctions.net/activate"; // ← paste your deployed activate URL
+	var ACTIVATE_URL = "https://itch-toolkit.theadventureworld786.workers.dev/activate"; // Cloudflare Worker (D:\toolkit-backend\worker)
 	(function () {
 		var q = new URLSearchParams(location.search);
 		var ptxn = q.get("_ptxn");
