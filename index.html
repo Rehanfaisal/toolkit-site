@@ -544,10 +544,10 @@
 	<div style="background:var(--bg2); border:1px solid var(--border); border-radius:18px; max-width:460px; width:100%; padding:34px 30px; text-align:center; box-shadow:0 0 60px rgba(242,183,5,.15);">
 		<div style="font-size:2.4rem;">🎉</div>
 		<h3 style="font-size:1.4rem; margin:8px 0 6px;">You're Pro!</h3>
-		<p style="color:var(--muted); font-size:.92rem; margin-bottom:18px;">Copy your license key and paste it into the extension — open the Toolkit dashboard → <b>Membership → Activate Pro</b>.</p>
+		<p style="color:var(--muted); font-size:.92rem; margin-bottom:18px;">Copy your license key and paste it into the extension — open the Toolkit dashboard → <b>Tools → Membership</b>.</p>
 		<div id="keyBox" style="font-family:var(--mono); font-size:1.15rem; font-weight:700; letter-spacing:1px; color:var(--amber); background:var(--card); border:1px dashed var(--border); border-radius:12px; padding:16px; user-select:all;">…</div>
 		<button id="keyCopy" class="btn primary" style="margin-top:16px; width:100%;">Copy key</button>
-		<p style="color:var(--dim); font-size:.8rem; margin-top:14px;">We've also emailed it to you. Keep it safe — it's how the extension unlocks Pro.</p>
+		<p style="color:var(--dim); font-size:.8rem; margin-top:14px;">Keep it safe — it's how the extension unlocks Pro. Bookmark this page: opening it again shows the same key. Signed into the extension with Google using the email you paid with? Pro unlocks on its own.</p>
 	</div>
 </div>
 
@@ -670,7 +670,21 @@ setTimeout(function () {
 	var PRICE_YEARLY  = "pri_01kxkc2193ywv0qrahpn1fq2d8";
 
 	if (PADDLE_ENV === "sandbox") Paddle.Environment.set("sandbox");
-	Paddle.Initialize({ token: PADDLE_TOKEN });
+	Paddle.Initialize({
+		token: PADDLE_TOKEN,
+		// Paddle does NOT add the transaction id to a successUrl redirect, so the
+		// key has to be fetched from here, where checkout.completed hands it over.
+		eventCallback: function (e) {
+			if (!e || e.name !== "checkout.completed" || !e.data || !e.data.transaction_id) return;
+			var txn = e.data.transaction_id;
+			// Keep it in the address bar: a refresh or a bookmark shows the key again.
+			history.replaceState(null, "", "/?purchase=success&_ptxn=" + encodeURIComponent(txn));
+			setTimeout(function () {
+				try { Paddle.Checkout.close(); } catch (err) {}
+				showLicenseKey(txn);
+			}, 1200);
+		}
+	});
 
 	// ── Billing toggle (Annual default) ──
 	var annual = true;
@@ -721,7 +735,7 @@ setTimeout(function () {
 	function buy(priceId) {
 		var opts = {
 			items: [{ priceId: priceId, quantity: 1 }],
-			settings: { displayMode: "overlay", theme: "dark", successUrl: "https://toolkit.rehandev.xyz/?purchase=success" }
+			settings: { displayMode: "overlay", theme: "dark" }
 		};
 		if (PREFILL_EMAIL) opts.customer = { email: PREFILL_EMAIL };
 		Paddle.Checkout.open(opts);
@@ -733,28 +747,38 @@ setTimeout(function () {
 
 	// Paddle appends ?_ptxn=<transaction id> to the success URL.
 	var ACTIVATE_URL = "https://itch-toolkit.theadventureworld786.workers.dev/activate"; // Cloudflare Worker (D:\toolkit-backend\worker)
-	(function () {
-		var q = new URLSearchParams(location.search);
-		var ptxn = q.get("_ptxn");
-		if (!ptxn) return;
+	function showLicenseKey(ptxn) {
 		var modal = document.getElementById("keyModal");
 		var box = document.getElementById("keyBox");
+		var copy = document.getElementById("keyCopy");
 		modal.style.display = "flex";
 		box.textContent = "Preparing your key…";
+		copy.disabled = true;
 		var tries = 0;
+		// Nothing emails the key, so if this fails the transaction id is what
+		// support needs to recover it — show it rather than a dead end.
+		var fail = function () {
+			box.textContent = "Couldn't load your key yet — refresh this page in a minute.";
+			box.insertAdjacentHTML("afterend", '<p style="color:var(--dim); font-size:.78rem; margin-top:8px;">Purchase ID: ' + ptxn.replace(/[^A-Za-z0-9_]/g, "") + '</p>');
+		};
 		(function poll() {
 			fetch(ACTIVATE_URL + "?ptxn=" + encodeURIComponent(ptxn))
 				.then(function (r) { return r.json(); })
 				.then(function (j) {
-					if (j.key) { box.textContent = j.key; }
-					else if (j.pending && tries++ < 8) { setTimeout(poll, 2000); }
-					else { box.textContent = "Check your email for your key."; }
+					if (j.key) { box.textContent = j.key; copy.disabled = false; }
+					else if (j.pending && tries++ < 10) { setTimeout(poll, 2000); } // webhook still settling
+					else { fail(); }
 				})
-				.catch(function () { box.textContent = "Check your email for your key."; });
+				.catch(fail);
 		})();
-		document.getElementById("keyCopy").addEventListener("click", function () {
-			navigator.clipboard.writeText(box.textContent).then(function () { this.textContent = "Copied ✓"; }.bind(this));
-		});
+	}
+	document.getElementById("keyCopy").addEventListener("click", function () {
+		var btn = this;
+		navigator.clipboard.writeText(document.getElementById("keyBox").textContent).then(function () { btn.textContent = "Copied ✓"; });
+	});
+	(function () {
+		var ptxn = new URLSearchParams(location.search).get("_ptxn");
+		if (ptxn) showLicenseKey(ptxn);
 	})();
 </script>
 </body>
