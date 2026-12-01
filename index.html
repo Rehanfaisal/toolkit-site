@@ -13,7 +13,7 @@
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Itch Toolkit — the itch.io creator dashboard, with the missing half added</title>
-	<meta name="description" content="Tag competition and live tag counts, de-index warnings, buyer-country breakdowns, an unanswered-comment inbox, AI title &amp; tagline ideas, real trend charts, 32 page themes and a GIF studio — everything itch.io's creator dashboard leaves out. Free to start, Pro from $1.49/mo." />
+	<meta name="description" content="Tag competition and live tag counts, de-index warnings, buyer-country breakdowns, an unanswered-comment inbox, AI title &amp; tagline ideas, real trend charts, 32 page themes and a GIF studio — everything itch.io's creator dashboard leaves out. Free to start, Pro from $2/mo." />
 	<link rel="canonical" href="https://toolkit.rehandev.xyz/" />
 	<link rel="icon" href="assets/icon128.png" type="image/png" />
 	<meta property="og:title" content="Itch Toolkit — everything itch.io leaves out of your dashboard" />
@@ -342,7 +342,7 @@
 				<div class="tcopy">
 					<div class="tnum">06 — ALL OF IT</div>
 					<div class="thead">Every project, every number, one screen.</div>
-					<div class="tsub">Free to start. Pro from $1.49/month — about one bundle sale.</div>
+					<div class="tsub">Free to start. Pro from $2/month — about one bundle sale.</div>
 				</div>
 			</div>
 
@@ -387,7 +387,7 @@
 		<div class="stat reveal"><b data-count="12">0</b><span>tools in one dashboard</span></div>
 		<div class="stat reveal d1"><b data-count="32">0</b><span>page themes, live-previewed</span></div>
 		<div class="stat reveal d2"><b data-count="34">0</b><span>pasteable content blocks</span></div>
-		<div class="stat reveal d3"><b data-price="1">$0</b><span>to start — Pro from $1.49/mo</span></div>
+		<div class="stat reveal d3"><b data-price="1">$0</b><span>to start — Pro from $2/mo</span></div>
 	</div>
 </div></section>
 
@@ -466,7 +466,7 @@
 	<div class="bill-toggle reveal" role="tablist" aria-label="Billing period">
 		<span class="knob" id="billKnob"></span>
 		<button id="tabMonthly" role="tab">Monthly</button>
-		<button id="tabAnnual" class="active" role="tab">Annual <span class="save-badge">SAVE 50%</span></button>
+		<button id="tabAnnual" class="active" role="tab">Annual <span class="save-badge">SAVE 60%</span></button>
 	</div>
 	<div class="plans">
 		<div class="plan reveal">
@@ -486,8 +486,8 @@
 		</div>
 		<div class="plan featured reveal d1">
 			<span class="tag">★ PRO</span>
-			<div class="price"><span class="was" id="priceWas">$2.99</span><span class="amt" id="priceAmt">$1.49</span> <span class="unit">/ month</span><span class="save-inline" id="priceSave">50% OFF</span></div>
-			<p class="billed-note" id="billedNote">Billed $17.99 once a year</p>
+			<div class="price"><span class="was" id="priceWas">$5</span><span class="amt" id="priceAmt">$2</span> <span class="unit">/ month</span><span class="save-inline" id="priceSave">60% OFF</span></div>
+			<p class="billed-note" id="billedNote">Billed $24 once a year</p>
 			<ul>
 				<li><b>Everything in Free</b>, plus:</li>
 				<li>Download, sale &amp; rating alerts + weekly recap</li>
@@ -547,7 +547,7 @@
 		<p style="color:var(--muted); font-size:.92rem; margin-bottom:18px;">Copy your license key and paste it into the extension — open the Toolkit dashboard → <b>Tools → Membership</b>.</p>
 		<div id="keyBox" style="font-family:var(--mono); font-size:1.15rem; font-weight:700; letter-spacing:1px; color:var(--amber); background:var(--card); border:1px dashed var(--border); border-radius:12px; padding:16px; user-select:all;">…</div>
 		<button id="keyCopy" class="btn primary" style="margin-top:16px; width:100%;">Copy key</button>
-		<p style="color:var(--dim); font-size:.8rem; margin-top:14px;">Keep it safe — it's how the extension unlocks Pro. Bookmark this page: opening it again shows the same key. Signed into the extension with Google using the email you paid with? Pro unlocks on its own.</p>
+		<p style="color:var(--dim); font-size:.8rem; margin-top:14px;">Keep it safe — it's how the extension unlocks Pro. Bookmark this page: opening it again shows the same key. Signed into the extension with the email you paid with (Google, or a confirmed email)? Pro unlocks there on its own — no key needed.</p>
 	</div>
 </div>
 
@@ -663,11 +663,11 @@ setTimeout(function () {
 
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
-	// ── Paddle checkout (SANDBOX for testing — flip to live before launch) ──
-	var PADDLE_ENV = "sandbox";                     // change to "production" for live
-	var PADDLE_TOKEN = "test_023acffacebfebf62e00f4ac0e9";   // sandbox client-side token
-	var PRICE_MONTHLY = "pri_01kxkc14sqjhvdrmj12kbz69xc";
-	var PRICE_YEARLY  = "pri_01kxkc2193ywv0qrahpn1fq2d8";
+	// ── Paddle checkout (LIVE) ──
+	var PADDLE_ENV = "production";                  // "sandbox" for testing
+	var PADDLE_TOKEN = "live_f706862fbb2b9c6820160ae0180";   // live client-side token (public)
+	var PRICE_MONTHLY = "pri_01m89ys1pysay3qp6yp3b74w4k";   // $5 / month
+	var PRICE_YEARLY  = "pri_01m89yt2jmhwvwxr3yc2bj8xx6";   // $24 / year
 
 	if (PADDLE_ENV === "sandbox") Paddle.Environment.set("sandbox");
 	Paddle.Initialize({
@@ -709,12 +709,12 @@ setTimeout(function () {
 		setTimeout(function () {
 			if (annual) {
 				els.was.style.display = "";
-				els.amt.textContent = "$1.49";
+				els.amt.textContent = "$2";
 				els.save.style.display = "";
-				els.note.textContent = "Billed $17.99 once a year";
+				els.note.textContent = "Billed $24 once a year";
 			} else {
 				els.was.style.display = "none";
-				els.amt.textContent = "$2.99";
+				els.amt.textContent = "$5";
 				els.save.style.display = "none";
 				els.note.textContent = "Billed monthly, cancel anytime";
 			}
