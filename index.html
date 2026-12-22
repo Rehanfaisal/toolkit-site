@@ -13,7 +13,7 @@
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Itch Toolkit: see what itch.io doesn't show you</title>
-	<meta name="description" content="A Chrome extension for itch.io creators. See how crowded a tag is, whether a project dropped out of search, which countries buy from you, and who's waiting on a reply. Free to start, Pro from $2/month." />
+	<meta name="description" content="A Chrome extension for itch.io creators. Find out why a project gets no views: whether it's indexed, how crowded its tags are, which countries buy from you, and who's waiting on a reply. Free to start, Pro from $2/month." />
 	<link rel="canonical" href="https://toolkit.rehandev.xyz/" />
 	<link rel="icon" href="assets/icon128.png" type="image/png" />
 	<meta property="og:title" content="One of these 60,018 squares is your project" />
@@ -46,7 +46,7 @@
 		::selection { background: var(--amber); color: var(--on-amber); }
 		:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
 		.wrap { width: min(1180px, 100% - 44px); margin-inline: auto; }
-		h1, h2 { font-family: var(--pixel); font-weight: 600; line-height: 1.04; text-wrap: balance; }
+		h1, h2 { font-family: var(--pixel); font-variant-ligatures: none; font-weight: 600; line-height: 1.04; text-wrap: balance; }
 		h2 { font-size: clamp(2rem, 4.4vw, 3.3rem); max-width: 17ch; }
 		h3 { font-size: 1.12rem; font-weight: 600; line-height: 1.35; }
 		p { text-wrap: pretty; }
@@ -127,6 +127,24 @@
 		.rest h3 { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 		.rest p { color: var(--muted); margin-top: 4px; max-width: 52ch; }
 
+		/* ── indexing ── */
+		.states { margin-top: 14px; border-top: 1px solid var(--line); }
+		.states div { display: grid; grid-template-columns: 112px 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+		.states dt { font-weight: 600; }
+		.states dt i { display: inline-block; width: 11px; height: 11px; margin-right: 9px; }
+		.states dd { color: var(--muted); }
+		.why { margin-top: 44px; padding: 26px 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+		.why ul { list-style: none; columns: 2; column-gap: 48px; margin-top: 12px; }
+		.why li { position: relative; break-inside: avoid; padding: 6px 0 6px 24px; color: var(--muted); }
+		.why li::before { content: ""; position: absolute; left: 2px; top: 16px; width: 8px; height: 8px; background: var(--amber); }
+
+		/* ── edit page tools ── */
+		.trio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 40px; margin-top: 40px; align-items: start; }
+		.trio figure:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 24px 48px; align-items: center; }
+		figcaption h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		figure:not(:first-child) figcaption { margin-top: 16px; }
+		figcaption p { color: var(--muted); margin-top: 6px; max-width: 50ch; }
+
 		/* ── pricing ── */
 		.price-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 60px; margin-top: 42px; align-items: start; }
 		.buy { border: 2px solid var(--amber); border-radius: 12px; background: var(--raised); padding: 28px; position: sticky; top: 90px; }
@@ -195,7 +213,8 @@
 			.split.flip > :first-child { order: 0; }
 			.head .copy { margin-top: 6px; }
 			.buy { position: static; }
-			.rest { columns: 1; }
+			.rest, .why ul { columns: 1; }
+			.trio, .trio figure:first-child { grid-template-columns: minmax(0, 1fr); }
 			.themes { grid-template-columns: minmax(0, 1fr); }
 			.themes .tags { flex-direction: row; }
 			nav .txt { display: none; }
@@ -221,6 +240,7 @@
 <nav><div class="wrap">
 	<a class="brand" href="/"><img src="assets/icon128.png" alt="" /> Itch Toolkit</a>
 	<a class="txt" href="#inside">What it does</a>
+	<a class="txt" href="#indexing">Why no views?</a>
 	<a class="txt" href="#pricing">Pricing</a>
 	<a class="txt" href="#faq">Questions</a>
 	<a class="btn solid small js-install" href="#pricing">Add to Chrome</a>
@@ -258,32 +278,75 @@
 
 <main id="inside">
 
+<section id="indexing"><div class="wrap">
+	<div class="head">
+		<div><p class="headmark"><span class="mark pro">Pro</span></p><h2>No views? Check this before anything else.</h2></div>
+		<p class="copy">If itch.io hasn't indexed your project, nobody can find it by searching or browsing. Only people with the link can. So you redo the cover, rewrite the page and post about it, and the number still doesn't move, because <b>the cover was never the problem</b>.</p>
+	</div>
+	<div class="split wide">
+		<div>
+			<h3>Toolkit tells you where each project stands</h3>
+			<dl class="states">
+				<div><dt><i style="background:var(--green)"></i>Indexed</dt><dd>People can find it. If views are low, look at your tags and cover.</dd></div>
+				<div><dt><i style="background:#8a90a0"></i>Pending</dt><dd>It's public, but itch search doesn't show it yet.</dd></div>
+				<div><dt><i style="background:var(--red)"></i>Removed</dt><dd>itch has marked the page to stay out of search. You'll want to know today.</dd></div>
+			</dl>
+			<p class="copy">It keeps checking, and can alert you on your desktop if a project drops out. Only itch can put it back, but at least you'll know to ask.</p>
+		</div>
+		<div><a class="shot" href="assets/shots/index.webp" target="_blank" rel="noopener"><img src="assets/shots/index.webp" width="1624" height="828" alt="Project table where Harbor Town 16x16 is marked Removed while the others are Indexed" /></a></div>
+	</div>
+	<div class="why">
+		<h3>Why itch.io leaves projects out</h3>
+		<ul>
+			<li>It's set to unlisted, or downloads are turned off</li>
+			<li>There's no cover image</li>
+			<li>There's nothing to download, play or buy yet</li>
+			<li>It's your first paid project and it's waiting for review</li>
+			<li>The tags don't match what the project is</li>
+			<li>An automatic check, like spam detection, is holding it</li>
+		</ul>
+		<p class="cap">From itch.io's own guide to <a href="https://itch.io/docs/creators/getting-indexed" target="_blank" rel="noopener">getting indexed</a>.</p>
+	</div>
+</div></section>
+
 <section><div class="wrap split">
 	<div>
 		<p class="headmark"><span class="mark pro">Pro</span></p>
 		<h2>Find out where you're buried</h2>
-		<p class="copy">Tag check-up looks up your project on every tag it uses. This turret pack is lost among 60,018 on <b>pixel-art</b>, and fourth on <b>turret</b>.</p>
+		<p class="copy">Being indexed isn't enough if you're on page 900. Tag check-up looks up your project on every tag it uses. This turret pack is lost among 60,018 on <b>pixel-art</b>, and fourth on <b>turret</b>.</p>
 		<p class="copy">It shows which tags brought visitors, which ones are wasting one of your slots, and gives you a better list to paste in.</p>
 	</div>
-	<div><a class="shot" href="assets/shots/tags.webp" target="_blank" rel="noopener"><img src="assets/shots/tags.webp" width="1600" height="1340" alt="Tag check-up: turret is on page 1 at number 4, while pixel-art, 2d, top-down and sprites are buried" /></a></div>
+	<div><a class="shot" href="assets/shots/tags.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/tags.webp" width="1600" height="1340" alt="Tag check-up: turret is on page 1 at number 4, while pixel-art, 2d, top-down and sprites are buried" /></a></div>
+</div></section>
+
+<section id="editing"><div class="wrap">
+	<div class="head">
+		<h2>Help while you're filling in the page</h2>
+		<p class="copy">These show up inside itch.io's own upload and edit pages, right under the box you're typing in. Nothing changes until you click it, and nothing saves until you press Save.</p>
+	</div>
+	<div class="trio">
+		<figure>
+			<a class="shot" href="assets/shots/edit-ai.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/edit-ai.webp" width="1432" height="724" alt="Two title ideas and two tagline ideas under the title and tagline fields, each one a button" /></a>
+			<figcaption><h3>AI title and tagline ideas <span class="mark pro">Pro</span></h3><p>Stuck on a name? Get two ideas based on what you've already written. Click one to use it, click again to undo, or ask for more.</p></figcaption>
+		</figure>
+		<figure>
+			<a class="shot" href="assets/shots/edit-starred.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/edit-starred.webp" width="1432" height="648" alt="A panel of starred tags under the tag field, each with its project count and an Add all button" /></a>
+			<figcaption><h3>Your saved tags <span class="mark free">Free</span></h3><p>Star the tags you use often and add them in one click on every new project. Ones you've already added are greyed out.</p></figcaption>
+		</figure>
+		<figure>
+			<a class="shot" href="assets/shots/edit-counts.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/edit-counts.webp" width="1432" height="632" alt="itch's tag suggestions for ani, with a project count beside animals, animated, animation and anime" /></a>
+			<figcaption><h3>How crowded each tag is <span class="mark free">Free</span></h3><p>As you type, every suggestion shows how many projects already use it. Hover to split it into games, assets and tools.</p></figcaption>
+		</figure>
+	</div>
 </div></section>
 
 <section><div class="wrap">
 	<div class="head">
-		<div><p class="headmark"><span class="mark free">Free</span></p><h2>See who's actually buying</h2></div>
-		<p class="copy">Every payment itch has recorded for you, on one spinning globe. Bundle sales are included, and if you split a bundle with other creators you see <b>your share</b>, not the full price.</p>
+		<div><p class="headmark"><span class="mark pro">Pro</span></p><h2>See who's actually buying</h2></div>
+		<p class="copy">Every country that has bought from you, on one spinning globe. Bundle sales are included, and if you split a bundle with other creators you see <b>your share</b>, not the full price. You also see which days people tend to buy, so you know when to start a sale.</p>
 	</div>
 	<div class="wide"><a class="shot" href="assets/shots/payments.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/payments.webp" width="2000" height="1289" alt="Payments tab with a globe of buyer countries beside a table of sales and share per country" /></a></div>
-</div></section>
-
-<section><div class="wrap split flip">
-	<div>
-		<p class="headmark"><span class="mark pro">Pro</span></p>
-		<h2>Catch a project that vanished</h2>
-		<p class="copy">A project can be live, with a working link, and still be missing from itch's search and browse pages. It's easy to go months without noticing.</p>
-		<p class="copy">Toolkit marks every project <b>indexed</b>, <b>pending</b> or <b>removed</b>, and can alert you on your desktop when that changes.</p>
-	</div>
-	<div><a class="shot" href="assets/shots/index.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/index.webp" width="1624" height="828" alt="Project table where Harbor Town 16x16 is marked Removed while the others are Indexed" /></a></div>
+	<p class="cap">Free shows your payments, your share, and how each sale did. The country view is part of Pro.</p>
 </div></section>
 
 <section><div class="wrap">
@@ -307,6 +370,24 @@
 	</div>
 </div></section>
 
+<section><div class="wrap split flip">
+	<div>
+		<p class="headmark"><span class="mark free">Free</span></p>
+		<h2>A real editor for your page</h2>
+		<p class="copy">itch gives you a tiny text box for custom CSS. Toolkit opens it in a proper editor, on the same page, with colours, line numbers, find, and one-click tidy up.</p>
+		<p class="copy">It also lists the images on your page, so you can copy a link instead of hunting for it.</p>
+	</div>
+	<div><a class="shot" href="assets/shots/css-editor.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/css-editor.webp" width="1640" height="1600" alt="The CSS editor with coloured code, line numbers and Format, Minify, Find, Wrap and Copy buttons" /></a></div>
+</div></section>
+
+<section><div class="wrap">
+	<div class="head">
+		<div><p class="headmark"><span class="mark pro">Export is Pro</span></p><h2>Make the GIF that stops the scroll</h2></div>
+		<p class="copy">Stack images, text and particles, add movement, and export a GIF or a sprite sheet. Choose where it's going, like an itch cover, a Steam capsule or Discord, and it sets the size and aims for the right file size. Trying it out is free.</p>
+	</div>
+	<div class="wide"><a class="shot" href="assets/shots/gif-studio.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/gif-studio.webp" width="2224" height="1240" alt="GIF Studio with an On Sale design, particles, layers and export options" /></a></div>
+</div></section>
+
 <section><div class="wrap split">
 	<div>
 		<p class="headmark"><span class="mark free">Free</span></p>
@@ -328,10 +409,10 @@
 	<div>
 		<p class="headmark"><span class="mark free">Free</span></p>
 		<h2>It comes along while you browse</h2>
-		<p class="copy">Open any project on itch.io, yours or not, and a small panel shows its rating, AI disclosure, price, followers and the bundles it's in.</p>
+		<p class="copy">Open any project on itch.io, yours or not, and a small panel shows its rating, AI disclosure, price and followers, the bundles it's in, and how the creator's other projects are rated. Pro adds whether it's indexed.</p>
 	</div>
 	<div>
-		<a class="shot" href="assets/shots/onpage.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/onpage.webp" width="1200" height="650" alt="The Toolkit panel open on a live itch.io asset pack page" /></a>
+		<a class="shot" href="assets/shots/onpage.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/onpage.webp" width="1340" height="880" alt="The Toolkit panel on a live itch.io asset pack page: indexed, 5.0 rating, 169 followers, 109 projects rated 4.7 on average" /></a>
 		<p class="cap">On one of my own packs, live on itch.io.</p>
 	</div>
 </div></section>
@@ -339,18 +420,31 @@
 <section><div class="wrap">
 	<h2>And the rest of it</h2>
 	<ul class="rest">
-		<li><h3>Live tag counts <span class="mark free">Free</span></h3><p>The number of projects using a tag, right inside itch's tag picker while you type.</p></li>
 		<li><h3>Alerts and a weekly recap <span class="mark pro">Pro</span></h3><p>Desktop alerts for new downloads, sales, ratings and bundle changes.</p></li>
-		<li><h3>AI titles and taglines <span class="mark pro">Pro</span></h3><p>Suggestions on the edit page. One click to apply, one click to undo.</p></li>
-		<li><h3>GIF and sprite studio <span class="mark pro">Export is Pro</span></h3><p>Layers, particles and effects, sized for itch covers, Steam, Discord and X. The editor is free.</p></li>
+		<li><h3>Sale and bundle results <span class="mark free">Free</span></h3><p>What each sale and bundle earned you, even after it ended.</p></li>
 		<li><h3>Watchlist <span class="mark free">3 free</span></h3><p>Follow any project's price, ratings and search status over time. Unlimited on Pro.</p></li>
-		<li><h3>Bundle tracking <span class="mark free">Free</span></h3><p>Sales, views and earnings for your bundles and sales, even after they end.</p></li>
 		<li><h3>Page widgets <span class="mark pro">3 free, all on Pro</span></h3><p>Banners, changelogs, spec tables and more, built so itch saves them as shown.</p></li>
-		<li><h3>CSS editor inside itch <span class="mark free">Free</span></h3><p>Highlighting, line numbers and a live count against itch's character limit.</p></li>
 		<li><h3>Discoverability score <span class="mark free">Free</span></h3><p>A short checklist for each project, so the next fix is obvious.</p></li>
 		<li><h3>Sync <span class="mark free">Free</span></h3><p>Your watchlist, starred tags and settings on every computer you use.</p></li>
 	</ul>
-	<p class="cap" style="margin-top:26px">Dashboard screenshots show the real extension filled with an example catalogue, so nobody's private sales are on display. The tag counts in them are real.</p>
+	<p class="cap" style="margin-top:26px">Dashboard and edit-page screenshots show the real extension filled with example projects, so nobody's private sales are on display. The tag counts and AI ideas in them are real.</p>
+</div></section>
+
+<section id="rules"><div class="wrap">
+	<div class="head">
+		<h2>Built to follow itch.io's rules</h2>
+		<p class="copy">I read itch.io's <a href="https://itch.io/docs/legal/terms" target="_blank" rel="noopener">terms</a>, <a href="https://itch.io/docs/creators/quality-guidelines" target="_blank" rel="noopener">creator guidelines</a> and <a href="https://itch.io/docs/creators/css-guide" target="_blank" rel="noopener">CSS guide</a> in December 2026 and checked the Toolkit against them. None of them ban browser extensions, and I don't know of anything here that breaks them.</p>
+	</div>
+	<ul class="rest rules">
+		<li><h3>Your account, your browser</h3><p>It reads pages you can already open yourself. It never asks for your password, and never unlocks anything you'd have to pay for.</p></li>
+		<li><h3>Nothing happens behind your back</h3><p>It only fills in a field when you click, and you're the one who presses Save on itch.</p></li>
+		<li><h3>No fake anything</h3><p>No bought views, ratings or comments, and no mass-made pages. It shows you information. That's it.</p></li>
+		<li><h3>Gentle on itch's servers</h3><p>A few requests at a time, with a pause whenever itch says to slow down. It only uses itch search when you ask it to check.</p></li>
+		<li><h3>Themes stay on your page</h3><p>Theme CSS stays inside the area itch gives you, and never hides itch's own links.</p></li>
+		<li><h3>Honest tags only</h3><p>Suggestions come with a reminder to use tags that truly fit, because itch removes pages that don't.</p></li>
+		<li><h3>Your buyers stay private</h3><p>It keeps the country of each sale for your stats. It doesn't store buyers' names, emails or IP addresses.</p></li>
+		<li><h3>Independent</h3><p>itch.io hasn't reviewed or endorsed the Toolkit. If their rules change, I'll change it to match.</p></li>
+	</ul>
 </div></section>
 </main>
 
@@ -379,15 +473,16 @@
 			<thead><tr><th scope="col">What you get</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
 			<tbody>
 				<tr><th scope="row">Analytics, funnel and traffic sources</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-				<tr><th scope="row">Payments and buyer countries</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Payments, your share and sale results</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">Comment inbox</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-				<tr><th scope="row">Tag counts while you type</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Tag counts and saved tags while you edit</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">CSS editor inside itch</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">Watchlist</th><td>3 projects</td><td class="yes">Unlimited</td></tr>
 				<tr><th scope="row">Page widgets</th><td>3 types</td><td class="yes">All</td></tr>
 				<tr><th scope="row">Tag check-up and tag research</th><td class="no">No</td><td class="yes">Yes</td></tr>
-				<tr><th scope="row">Search status for every project</th><td class="no">No</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Indexing status for every project</th><td class="no">No</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">Desktop alerts and weekly recap</th><td class="no">No</td><td class="yes">Yes</td></tr>
-				<tr><th scope="row">Best days for sales</th><td class="no">No</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Buyer countries and best days for sales</th><td class="no">No</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">37 themes and 34 page blocks</th><td>Preview</td><td class="yes">Copy and use</td></tr>
 				<tr><th scope="row">GIF and sprite sheet export</th><td>Edit only</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">AI titles and taglines</th><td class="no">No</td><td class="yes">Yes</td></tr>
@@ -404,6 +499,8 @@
 		<details><summary>Can I cancel?</summary><p>Yes, from the extension or your Paddle receipt. You keep Pro until the end of the time you've paid for.</p></details>
 		<details><summary>What happens to my page if I stop paying?</summary><p>Nothing. Anything you've pasted into itch.io stays there and it's yours. You just can't copy new themes or blocks.</p></details>
 		<details><summary>Will this get me more sales?</summary><p>I can't promise that. It shows you what's going on, like a tag that buries you or a project that left search. Fixing it is up to you.</p></details>
+		<details><summary>Will using this get my itch.io account in trouble?</summary><p>I don't know of any itch.io rule it breaks, and I use it on my own account. Here's <a href="#rules">how it follows the rules</a>. What you do with it is still up to you: use tags that fit your project, and mark AI content the way itch asks.</p></details>
+		<details><summary>My project isn't indexed. Can you fix that?</summary><p>No, only itch.io can. Toolkit tells you which projects are missing so you can fix the cause, or ask itch's support to take a look.</p></details>
 		<details><summary>Is this made by itch.io?</summary><p>No. I'm RehanDev, and I've published more than a hundred projects on itch.io. I built this because I needed it. It isn't affiliated with or endorsed by itch corp.</p></details>
 	</div>
 </div></section>
@@ -415,7 +512,7 @@
 
 <footer><div class="wrap">
 	<div class="links">
-		<a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a>
+		<a href="#rules">itch.io's rules</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a>
 		<a href="https://www.rehandev.xyz/">rehandev.xyz</a><a href="mailto:rehanfaisal123@gmail.com">Contact</a>
 	</div>
 	<p>© 2026 RehanDev. Itch Toolkit is an independent tool, not affiliated with or endorsed by itch corp.</p>
