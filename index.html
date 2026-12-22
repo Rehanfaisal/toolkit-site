@@ -12,653 +12,551 @@
 
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>Itch Toolkit — the itch.io creator dashboard, with the missing half added</title>
-	<meta name="description" content="Tag competition and live tag counts, de-index warnings, buyer-country breakdowns, an unanswered-comment inbox, AI title &amp; tagline ideas, real trend charts, 32 page themes and a GIF studio — everything itch.io's creator dashboard leaves out. Free to start, Pro from $2/mo." />
+	<title>Itch Toolkit: see what itch.io doesn't show you</title>
+	<meta name="description" content="A Chrome extension for itch.io creators. See how crowded a tag is, whether a project dropped out of search, which countries buy from you, and who's waiting on a reply. Free to start, Pro from $2/month." />
 	<link rel="canonical" href="https://toolkit.rehandev.xyz/" />
 	<link rel="icon" href="assets/icon128.png" type="image/png" />
-	<meta property="og:title" content="Itch Toolkit — everything itch.io leaves out of your dashboard" />
-	<meta property="og:description" content="Tag research, de-index alerts, AI title ideas, trend charts and page styling for itch.io creators. Free to start." />
-	<meta property="og:image" content="https://toolkit.rehandev.xyz/assets/01_analytics.jpg" />
+	<meta property="og:title" content="One of these 60,018 squares is your project" />
+	<meta property="og:description" content="Itch Toolkit shows itch.io creators which tags are too crowded, which projects dropped out of search, and who's buying. Free to start." />
+	<meta property="og:image" content="https://toolkit.rehandev.xyz/assets/og.png" />
 	<meta property="og:url" content="https://toolkit.rehandev.xyz/" />
 	<meta name="twitter:card" content="summary_large_image" />
 
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet" />
+	<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet" />
 
 	<style>
+		/* Same ground and amber as the extension, so its screenshots sit in the page. */
 		:root {
-			--bg: #08090e; --bg2: #0c0e15;
-			--card: rgba(22, 24, 33, .72);
-			--border: rgba(242, 183, 5, .16);
-			--border2: rgba(255, 255, 255, .07);
-			--text: #f0eee8; --muted: #9498a6; --dim: #6b6f7d;
-			--amber: #f2b705; --amber-hi: #ffd23d; --amber-dim: rgba(242, 183, 5, .1);
-			--green: #4ddb8b; --red: #ff6b6b; --violet: #9d7bff;
-			--pixel: 'Press Start 2P', monospace;
-			--mono: 'JetBrains Mono', monospace;
+			--bg: #111216; --raised: #181b22; --line: #282c36;
+			--text: #ecebe6; --muted: #a3a7b3; --quiet: #7f8492;
+			--amber: #f2b705; --on-amber: #171200;
+			--green: #57c07e; --red: #ef6461; --dot: #3b404d;
+			--pixel: "Pixelify Sans", "Albert Sans", system-ui, sans-serif;
+			--body: "Albert Sans", system-ui, "Segoe UI", sans-serif;
+			--gap: clamp(84px, 11vw, 148px);
 		}
-		* { margin: 0; padding: 0; box-sizing: border-box; }
-		html { scroll-behavior: smooth; }
-		body {
-			background: var(--bg); color: var(--text);
-			font-family: 'Space Grotesk', system-ui, sans-serif; line-height: 1.65;
-			overflow-x: hidden;
-			cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><path d="M3 1v17l4.4-3.7 2.8 6.2 3.1-1.4-2.8-6.1 5.8-.6z" fill="%231b1e26" stroke="%23f2b705" stroke-width="1.3" stroke-linejoin="round"/></svg>') 3 1, auto;
-		}
-		a, button, summary, .btn, .shot, .stat, .card, .tcard { cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><path d="M3 1v17l4.4-3.7 2.8 6.2 3.1-1.4-2.8-6.1 5.8-.6z" fill="%23f2b705" stroke="%230d0f14" stroke-width="1.3" stroke-linejoin="round"/></svg>') 3 1, pointer; }
-		::selection { background: var(--amber); color: #100d02; }
-		a { color: var(--amber); text-decoration: none; }
-		img { max-width: 100%; display: block; }
-		.wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+		*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+		html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+		body { background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--body); overflow-x: hidden; }
+		img { display: block; max-width: 100%; height: auto; }
+		a { color: var(--amber); text-underline-offset: 3px; }
+		button { font: inherit; color: inherit; }
+		::selection { background: var(--amber); color: var(--on-amber); }
+		:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+		.wrap { width: min(1180px, 100% - 44px); margin-inline: auto; }
+		h1, h2 { font-family: var(--pixel); font-weight: 600; line-height: 1.04; text-wrap: balance; }
+		h2 { font-size: clamp(2rem, 4.4vw, 3.3rem); max-width: 17ch; }
+		h3 { font-size: 1.12rem; font-weight: 600; line-height: 1.35; }
+		p { text-wrap: pretty; }
+		.copy { color: var(--muted); max-width: 54ch; margin-top: 18px; }
+		.copy b, .copy strong { color: var(--text); font-weight: 600; }
+		section { padding-top: var(--gap); }
 
-		/* ── ambient background ── */
-		#stars { position: fixed; inset: 0; z-index: -3; pointer-events: none; }
-		.mesh { position: fixed; inset: 0; z-index: -2; pointer-events: none;
-			background:
-				radial-gradient(50rem 32rem at 82% -8%, rgba(242,183,5,.13), transparent 62%),
-				radial-gradient(42rem 30rem at 8% 12%, rgba(157,123,255,.10), transparent 60%),
-				radial-gradient(46rem 34rem at 50% 108%, rgba(77,219,139,.07), transparent 62%);
-			animation: meshDrift 18s ease-in-out infinite alternate; }
-		@keyframes meshDrift { from { transform: translate3d(0,0,0) scale(1); opacity:.85 } to { transform: translate3d(-2%,2%,0) scale(1.06); opacity:1 } }
-		.grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .035;
-			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+		.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border-radius: 8px; border: 1px solid transparent; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, transform .1s; }
+		.btn:active { transform: translateY(1px); }
+		.btn.solid { background: var(--amber); color: var(--on-amber); }
+		.btn.solid:hover { background: #ffc91f; }
+		.btn.line { border-color: #434957; color: var(--text); background: transparent; }
+		.btn.line:hover { border-color: var(--amber); }
+		.btn.small { min-height: 40px; padding: 8px 16px; font-size: .94rem; }
 
-		/* ── reveal ── */
-		.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.2,.7,.3,1), transform .7s cubic-bezier(.2,.7,.3,1); }
-		.reveal.in { opacity: 1; transform: none; }
-		.d1 { transition-delay: .08s } .d2 { transition-delay: .16s } .d3 { transition-delay: .24s } .d4 { transition-delay: .32s }
+		/* Free / Pro marks: the only label on the page, and it means something */
+		.mark { display: inline-block; font-size: .8rem; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 5px; vertical-align: middle; white-space: nowrap; }
+		.mark.pro { background: var(--amber); color: var(--on-amber); }
+		.mark.free { background: #20382a; color: #8fe0ad; }
 
 		/* ── nav ── */
-		nav { position: sticky; top: 0; z-index: 60; background: rgba(8,9,14,.72); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border2); }
-		.navin { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
-		.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); font-size: 1.02rem; }
-		.brand img { width: 30px; height: 30px; border-radius: 8px; transition: transform .35s; }
-		.brand:hover img { transform: rotate(-10deg) scale(1.12); }
-		.brand b { color: var(--amber); }
-		.navlinks { margin-left: auto; display: flex; gap: 22px; align-items: center; font-size: .9rem; }
-		.navlinks a { color: var(--muted); position: relative; }
-		.navlinks a:not(.btn)::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -4px; height: 2px; background: var(--amber); transition: right .22s ease; }
-		.navlinks a:not(.btn):hover { color: var(--amber); }
-		.navlinks a:not(.btn):hover::after { right: 0; }
-		.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 22px; border-radius: 11px; font-weight: 700; font-size: .92rem; border: 0; font-family: inherit; transition: transform .16s, box-shadow .2s, background .2s; }
-		.btn.primary { background: linear-gradient(120deg, var(--amber), var(--amber-hi), var(--amber)); background-size: 200% 100%; color: #100d02; box-shadow: 0 6px 24px rgba(242,183,5,.26); animation: btnSheen 5s linear infinite; }
-		@keyframes btnSheen { to { background-position: 200% 0; } }
-		.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(242,183,5,.42); }
-		.btn.ghost { border: 1px solid rgba(255,255,255,.16); color: var(--text); background: rgba(255,255,255,.02); }
-		.btn.ghost:hover { border-color: var(--amber); color: var(--amber); transform: translateY(-2px); }
-		.btn.lg { padding: 15px 30px; font-size: 1rem; border-radius: 13px; }
-		@media (max-width: 800px) { .navlinks a:not(.btn) { display: none; } }
+		nav { position: sticky; top: 0; z-index: 50; background: rgba(17, 18, 22, .94); border-bottom: 1px solid var(--line); }
+		nav .wrap { display: flex; align-items: center; gap: 26px; min-height: 66px; }
+		.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--text); font-weight: 700; text-decoration: none; white-space: nowrap; }
+		.brand img { width: 30px; height: 30px; border-radius: 7px; }
+		nav .txt { color: var(--muted); text-decoration: none; }
+		nav .txt:hover { color: var(--text); }
 
 		/* ── hero ── */
-		.hero { position: relative; padding: 74px 0 30px; }
-		.kicker { font-family: var(--mono); font-size: .72rem; letter-spacing: 2px; color: var(--amber); display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px; padding: 7px 15px; border: 1px solid var(--border); border-radius: 99px; background: var(--amber-dim); }
-		.kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); font-style: normal; box-shadow: 0 0 10px var(--green); animation: livePulse 1.8s ease-in-out infinite; }
-		@keyframes livePulse { 50% { opacity: .35; transform: scale(.8) } }
-		h1 { font-size: clamp(2.15rem, 5.6vw, 3.75rem); line-height: 1.08; letter-spacing: -1.2px; max-width: 15ch; font-weight: 700; }
-		h1 .grad { color: transparent; background: linear-gradient(100deg, var(--amber), var(--amber-hi), #ff9d3d, var(--amber)); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; animation: gradSlide 6s linear infinite; }
-		@keyframes gradSlide { to { background-position: 250% 0; } }
-		/* rotating pain word */
-		.roto { display: inline-grid; vertical-align: bottom; }
-		.roto span { grid-area: 1/1; opacity: 0; transform: translateY(14px) rotateX(-40deg); animation: rotoCycle 12s cubic-bezier(.2,.8,.3,1) infinite; color: var(--amber); }
-		.roto span:nth-child(2) { animation-delay: 3s } .roto span:nth-child(3) { animation-delay: 6s } .roto span:nth-child(4) { animation-delay: 9s }
-		@keyframes rotoCycle { 0% { opacity:0; transform:translateY(14px) rotateX(-40deg) } 4%,22% { opacity:1; transform:none } 27%,100% { opacity:0; transform:translateY(-14px) rotateX(40deg) } }
-		.sub { color: var(--muted); font-size: 1.13rem; max-width: 58ch; margin: 22px 0 30px; }
-		.sub b { color: var(--text); font-weight: 600; }
-		.cta-row { display: flex; gap: 13px; flex-wrap: wrap; align-items: center; }
-		.trustline { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px; color: var(--dim); font-size: .84rem; }
-		.trustline b { color: var(--muted); font-weight: 500; }
-		.trustline .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--dim); }
+		.hero { padding-top: clamp(44px, 6vw, 76px); }
+		.hero-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 64px; align-items: end; }
+		h1 { font-size: clamp(2.9rem, 7.4vw, 5.7rem); line-height: .96; }
+		.hero-copy p { color: var(--muted); font-size: 1.1rem; }
+		.hero-copy b { color: var(--text); font-weight: 600; }
+		.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+		.fine { color: var(--quiet); font-size: .94rem; margin-top: 14px; }
 
-		/* ── TRAILER ── */
-		.trailer { margin-top: 46px; position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: #06070b;
-			box-shadow: 0 50px 110px rgba(0,0,0,.65), 0 0 90px rgba(242,183,5,.07); }
-		.tstage { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #06070b; }
-		.tscene { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
-		.tscene.on { opacity: 1; }
-		.tscene img { width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: .48; transform: scale(1.06); }
-		.tscene.on img { animation: kenburns 6.5s ease-out forwards; }
-		@keyframes kenburns { from { transform: scale(1.02) translateY(0) } to { transform: scale(1.13) translateY(-2.5%) } }
-		.tscene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,7,11,.96) 0%, rgba(6,7,11,.75) 42%, rgba(6,7,11,.2) 100%); }
-		.tcopy { position: absolute; z-index: 3; left: clamp(20px, 5%, 60px); top: 50%; transform: translateY(-50%); max-width: 54%; }
-		.tnum { font-family: var(--mono); font-size: .7rem; letter-spacing: 3px; color: var(--amber); opacity: 0; }
-		.tscene.on .tnum { animation: tIn .55s .1s cubic-bezier(.2,.8,.3,1) forwards; }
-		.thead { font-size: clamp(1.25rem, 3.2vw, 2.35rem); line-height: 1.12; letter-spacing: -.6px; font-weight: 700; margin: 8px 0 10px; opacity: 0; }
-		.tscene.on .thead { animation: tIn .6s .22s cubic-bezier(.2,.8,.3,1) forwards; }
-		.tsub { color: var(--muted); font-size: clamp(.85rem, 1.5vw, 1.02rem); opacity: 0; max-width: 40ch; }
-		.tscene.on .tsub { animation: tIn .6s .38s cubic-bezier(.2,.8,.3,1) forwards; }
-		@keyframes tIn { from { opacity:0; transform: translateY(18px) } to { opacity:1; transform:none } }
-		.tbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; gap: 6px; padding: 14px clamp(16px,4%,26px); align-items: center; background: linear-gradient(0deg, rgba(6,7,11,.85), transparent); }
-		.tdot { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
-		.tdot i { display: block; height: 100%; width: 0; background: var(--amber); border-radius: 2px; }
-		.tdot.done i { width: 100%; }
-		.tdot.live i { animation: tFill 6.5s linear forwards; }
-		@keyframes tFill { to { width: 100% } }
-		.tctl { margin-left: 12px; background: rgba(255,255,255,.08); border: 1px solid var(--border2); color: var(--text); width: 34px; height: 34px; border-radius: 50%; font-size: .85rem; display: grid; place-items: center; flex: 0 0 auto; }
-		.tctl:hover { background: var(--amber); color: #100d02; border-color: var(--amber); }
-		.tbadge { position: absolute; z-index: 4; top: 14px; right: 14px; font-family: var(--mono); font-size: .62rem; letter-spacing: 2px; color: var(--amber); background: rgba(8,9,14,.7); border: 1px solid var(--border); padding: 5px 11px; border-radius: 99px; backdrop-filter: blur(6px); }
-		@media (max-width: 700px) { .tcopy { max-width: 74%; } .tscene::after { background: linear-gradient(90deg, rgba(6,7,11,.97) 0%, rgba(6,7,11,.8) 70%, rgba(6,7,11,.45) 100%); } }
+		.crowd { margin-top: clamp(34px, 4.5vw, 54px); }
+		.crowd-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 40px; margin-bottom: 18px; }
+		.count { font-family: var(--pixel); font-weight: 500; font-size: clamp(2.1rem, 4vw, 3rem); line-height: 1; color: var(--amber); font-variant-numeric: tabular-nums; }
+		.count-note { color: var(--muted); margin-top: 8px; }
+		.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+		.tags button { min-height: 42px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--raised); color: var(--muted); font-weight: 500; cursor: pointer; }
+		.tags button:hover { color: var(--text); border-color: #434957; }
+		.tags button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: var(--on-amber); font-weight: 600; }
+		.field { position: relative; padding-inline: 22px; }
+		.field canvas { display: block; width: 100%; }
+		.you { position: absolute; transform: translate(-50%, -100%); padding: 5px 9px; border-radius: 5px; background: var(--amber); color: var(--on-amber); font-size: .88rem; font-weight: 700; line-height: 1; white-space: nowrap; pointer-events: none; }
+		.you::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 9px; margin-left: -1px; background: var(--amber); }
+		.empty { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%); width: min(620px, 84%); text-align: center; opacity: 0; transition: opacity .35s; pointer-events: none; }
+		.empty.on { opacity: 1; }
+		.empty strong { display: block; font: 500 clamp(1.5rem, 3.4vw, 2.5rem)/1.12 var(--pixel); }
+		.empty span { display: block; margin-top: 10px; color: var(--muted); }
 
-		/* ── marquee ── */
-		.marquee { margin-top: 40px; border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2); padding: 13px 0; overflow: hidden; white-space: nowrap; background: rgba(255,255,255,.012); }
-		.marquee-track { display: inline-block; animation: marq 34s linear infinite; }
-		.marquee span { font-family: var(--mono); font-size: .8rem; color: var(--dim); margin: 0 24px; letter-spacing: 1px; }
-		.marquee span b { color: var(--amber); font-weight: 600; }
-		@keyframes marq { to { transform: translateX(-50%); } }
+		/* ── screenshots ── */
+		.shot { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+		.shot img { width: 100%; }
+		.cap { color: var(--quiet); font-size: .94rem; margin-top: 12px; }
+		.wide { margin-top: 40px; }
+		.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 32px 60px; align-items: center; }
+		.split.flip { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+		.split.flip > :first-child { order: 2; }
+		.head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px 60px; align-items: end; }
+		.head .copy { margin-top: 0; }
+		.headmark { margin-bottom: 14px; }
 
-		/* ── sections ── */
-		section { padding: 84px 0 0; }
-		.sec-kick { font-family: var(--mono); font-size: .73rem; color: var(--amber); letter-spacing: 2.5px; text-transform: uppercase; display: block; margin-bottom: 12px; }
-		h2 { font-size: clamp(1.6rem, 3.4vw, 2.25rem); letter-spacing: -.7px; line-height: 1.15; margin-bottom: 8px; }
-		.lead { color: var(--muted); margin-bottom: 34px; max-width: 60ch; font-size: 1.02rem; }
+		/* ── theme switcher ── */
+		.themes { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; margin-top: 38px; align-items: start; }
+		.themes .tags { flex-direction: column; }
+		.themes .tags button { text-align: left; }
+		.stage { position: relative; aspect-ratio: 1520 / 916; }
+		.stage img { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
+		.stage img.on { opacity: 1; }
 
-		/* ── problem / solution split ── */
-		.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-		@media (max-width: 780px) { .vs { grid-template-columns: 1fr; } }
-		.vscol { border: 1px solid var(--border2); border-radius: 16px; padding: 26px; background: var(--card); }
-		.vscol.good { border-color: var(--border); background: linear-gradient(180deg, rgba(242,183,5,.05), rgba(22,24,33,.72)); }
-		.vstag { font-family: var(--mono); font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
-		.vscol.good .vstag { color: var(--amber); }
-		.vscol h3 { font-size: 1.12rem; margin: 8px 0 16px; }
-		.vsli { display: flex; gap: 11px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: .93rem; color: var(--muted); }
-		.vsli:last-child { border-bottom: 0; }
-		.vsli i { font-style: normal; flex: 0 0 auto; }
-		.vscol.bad .vsli i { color: var(--red); }
-		.vscol.good .vsli i { color: var(--green); }
-		.vscol.good .vsli { color: var(--text); }
-
-		/* ── feature groups ── */
-		.fgroup { margin-top: 20px; }
-		.fghead { display: flex; align-items: baseline; gap: 14px; margin: 34px 0 16px; }
-		.fghead b { font-family: var(--mono); font-size: .72rem; letter-spacing: 3px; color: var(--amber); }
-		.fghead span { color: var(--dim); font-size: .88rem; }
-		.fghead .rule { flex: 1; height: 1px; background: var(--border2); }
-		.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-		@media (max-width: 900px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
-		@media (max-width: 620px) { .grid3 { grid-template-columns: 1fr; } }
-		.card { background: var(--card); border: 1px solid var(--border2); border-radius: 15px; padding: 22px; position: relative; overflow: hidden; transition: transform .22s, border-color .22s, box-shadow .22s; }
-		.card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(18rem 12rem at var(--mx,50%) var(--my,0%), rgba(242,183,5,.09), transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
-		.card:hover { transform: translateY(-4px); border-color: var(--border); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
-		.card:hover::before { opacity: 1; }
-		.card .ic { font-size: 1.5rem; display: block; margin-bottom: 10px; }
-		.card h3 { font-size: 1.03rem; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-		.card p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
-		.pro { font-family: var(--mono); font-size: .55rem; letter-spacing: 1px; background: var(--amber); color: #100d02; padding: 3px 7px; border-radius: 5px; font-weight: 700; }
-
-		/* ── numbers strip ── */
-		.strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 40px; }
-		@media (max-width: 780px) { .strip { grid-template-columns: repeat(2, 1fr); } }
-		.stat { background: var(--card); border: 1px solid var(--border2); border-radius: 14px; padding: 20px 18px; text-align: center; transition: border-color .2s, transform .2s; }
-		.stat:hover { border-color: var(--border); transform: translateY(-3px); }
-		.stat b { display: block; font-size: 1.85rem; font-weight: 700; color: var(--amber); line-height: 1.1; font-family: var(--mono); }
-		.stat span { color: var(--dim); font-size: .8rem; }
-
-		/* ── gallery ── */
-		.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-		@media (max-width: 860px) { .shots { grid-template-columns: repeat(2, 1fr); } }
-		@media (max-width: 560px) { .shots { grid-template-columns: 1fr; } }
-		.shot { position: relative; border-radius: 13px; overflow: hidden; border: 1px solid var(--border2); background: #0b0d13; display: block; transition: transform .25s, border-color .25s, box-shadow .25s; }
-		.shot img { transition: transform .5s ease; }
-		.shot:hover { transform: translateY(-4px); border-color: var(--amber); box-shadow: 0 18px 44px rgba(0,0,0,.5); }
-		.shot:hover img { transform: scale(1.05); }
-		.shot .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 14px 11px; font-size: .82rem; font-weight: 600; background: linear-gradient(0deg, rgba(6,7,11,.94), transparent); }
+		/* ── everything else ── */
+		.rest { columns: 2; column-gap: 60px; margin-top: 38px; }
+		.rest li { list-style: none; break-inside: avoid; padding: 17px 0; border-top: 1px solid var(--line); }
+		.rest h3 { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+		.rest p { color: var(--muted); margin-top: 4px; max-width: 52ch; }
 
 		/* ── pricing ── */
-		.bill-toggle { display: inline-flex; align-items: center; background: var(--card); border: 1px solid var(--border2); border-radius: 999px; padding: 5px; margin: 4px 0 26px; position: relative; }
-		.bill-toggle button { font-family: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; padding: 9px 20px; border-radius: 999px; transition: color .25s; position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
-		.bill-toggle button.active { color: #100d02; }
-		.bill-toggle .knob { position: absolute; top: 5px; bottom: 5px; border-radius: 999px; background: linear-gradient(92deg, var(--amber), var(--amber-hi)); transition: transform .28s cubic-bezier(.4,.9,.3,1.3), width .28s cubic-bezier(.4,.9,.3,1.3); z-index: 0; box-shadow: 0 4px 14px rgba(242,183,5,.35); }
-		.save-badge { font-size: .6rem; font-weight: 700; letter-spacing: .5px; padding: 2px 7px; border-radius: 999px; background: var(--amber-dim); color: var(--amber); transition: background .25s, color .25s; }
-		.bill-toggle button.active .save-badge { background: rgba(16,13,2,.22); color: #100d02; }
-		.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 880px; }
-		@media (max-width: 720px) { .plans { grid-template-columns: 1fr; } }
-		.plan { background: var(--card); border: 1px solid var(--border2); border-radius: 18px; padding: 28px; transition: transform .2s, box-shadow .2s; }
-		.plan:hover { transform: translateY(-4px); }
-		.plan.featured { border-color: var(--amber); box-shadow: 0 0 44px rgba(242,183,5,.11); position: relative; overflow: hidden; }
-		.plan.featured::after { content: ""; position: absolute; top: 0; left: -80%; width: 55%; height: 100%; background: linear-gradient(105deg, transparent, rgba(242,183,5,.07), transparent); transform: skewX(-18deg); animation: planSheen 5.5s ease-in-out infinite; pointer-events: none; }
-		@keyframes planSheen { 0%, 55% { left: -80%; } 85%, 100% { left: 140%; } }
-		.plan .tag { font-family: var(--mono); font-size: .62rem; letter-spacing: 2px; color: var(--dim); }
-		.plan.featured .tag { color: var(--amber); }
-		.plan .price { font-size: 2.1rem; font-weight: 700; margin: 10px 0 4px; }
-		.plan .price span.unit { font-size: .95rem; font-weight: 400; color: var(--muted); }
-		.price .was { font-size: 1.15rem; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(242,183,5,.6); font-weight: 400; margin-right: 10px; }
-		.price .save-inline { font-size: .62rem; font-weight: 700; letter-spacing: .5px; color: var(--amber); background: var(--amber-dim); padding: 4px 9px; border-radius: 999px; vertical-align: middle; margin-left: 10px; }
-		.billed-note { color: var(--muted); font-size: .82rem; margin-top: 6px; min-height: 1.1em; }
-		.price .amt { transition: opacity .2s; }
-		.plan ul { list-style: none; margin-top: 16px; }
-		.plan li { color: var(--text); font-family: inherit; padding: 7px 0 7px 26px; position: relative; font-size: .91rem; border-bottom: 1px solid rgba(255,255,255,.05); }
-		.plan li:last-child { border-bottom: 0; }
-		.plan li::before { content: "✓"; position: absolute; left: 0; color: var(--amber); font-weight: 700; }
-		.plan li.no::before { content: "—"; color: var(--dim); }
-		.plan li.no { color: var(--dim); }
-		.worth { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--amber-dim); border: 1px dashed var(--border); color: var(--muted); font-size: .86rem; }
-		.worth b { color: var(--amber); }
+		.price-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 60px; margin-top: 42px; align-items: start; }
+		.buy { border: 2px solid var(--amber); border-radius: 12px; background: var(--raised); padding: 28px; position: sticky; top: 90px; }
+		.period { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 9px; background: var(--bg); }
+		.period button { min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
+		.period button[aria-pressed="true"] { background: #2b303b; color: var(--text); }
+		.amount { display: flex; align-items: baseline; gap: 10px; margin-top: 24px; }
+		.amount b { font: 600 4.2rem/1 var(--pixel); font-variant-numeric: tabular-nums; }
+		.amount span { color: var(--muted); }
+		.billed { min-height: 1.6em; margin-top: 6px; color: var(--muted); }
+		.buy .btn { width: 100%; margin-top: 20px; min-height: 54px; font-size: 1.05rem; }
+		.buy .terms { margin-top: 14px; color: var(--quiet); font-size: .94rem; }
+		.steps { list-style: none; counter-reset: s; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+		.steps li { counter-increment: s; position: relative; padding: 5px 0 5px 32px; color: var(--muted); }
+		.steps li::before { content: counter(s); position: absolute; left: 0; top: 4px; font: 600 1.15rem/1.5 var(--pixel); color: var(--amber); }
+		.steps b { color: var(--text); font-weight: 600; }
+		.tablebox { overflow-x: auto; }
+		table { width: 100%; border-collapse: collapse; }
+		th, td { padding: 13px 10px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: top; }
+		th:first-child, td:first-child { text-align: left; padding-left: 0; }
+		thead th { font-weight: 600; }
+		tbody th { font-weight: 400; }
+		td { color: var(--muted); white-space: nowrap; }
+		td.yes { color: var(--green); font-weight: 600; }
+		td.no { color: var(--quiet); }
 
-		/* ── faq ── */
-		.faq details { background: var(--card); border: 1px solid var(--border2); border-radius: 13px; padding: 16px 20px; margin-bottom: 10px; transition: border-color .2s; }
-		.faq details[open], .faq details:hover { border-color: var(--border); }
-		.faq summary { font-weight: 600; list-style: none; position: relative; padding-right: 28px; }
-		.faq summary::-webkit-details-marker { display: none; }
-		.faq summary::after { content: "+"; position: absolute; right: 0; top: -2px; color: var(--amber); font-size: 1.3rem; transition: transform .2s; }
-		.faq details[open] summary::after { transform: rotate(45deg); }
-		.faq p { color: var(--muted); font-size: .92rem; margin-top: 10px; }
+		/* ── faq + end ── */
+		.faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 28px 60px; }
+		details { border-top: 1px solid var(--line); }
+		details:last-child { border-bottom: 1px solid var(--line); }
+		summary { display: flex; justify-content: space-between; gap: 20px; padding: 17px 0; font-weight: 600; cursor: pointer; list-style: none; }
+		summary::-webkit-details-marker { display: none; }
+		summary::after { content: "+"; color: var(--amber); font: 500 1.5rem/1 var(--pixel); }
+		details[open] summary::after { content: "–"; }
+		details p { color: var(--muted); padding-bottom: 20px; max-width: 62ch; }
+		.end { margin-top: var(--gap); background: var(--amber); color: var(--on-amber); }
+		.end .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; padding-block: clamp(48px, 7vw, 84px); }
+		.end h2 { max-width: 16ch; }
+		.end .btn { background: var(--on-amber); color: #fff; }
+		.end .btn:hover { background: #2b2305; }
+		.end :focus-visible { outline-color: var(--on-amber); }
+		footer { padding: 36px 0 110px; color: var(--quiet); font-size: .94rem; }
+		footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 14px; }
+		footer a { color: var(--muted); }
 
-		/* ── final cta ── */
-		.cta-band { margin-top: 92px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: linear-gradient(180deg, rgba(242,183,5,.07), rgba(242,183,5,.015)); padding: 62px 0; text-align: center; }
-		.cta-band h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); }
-		.cta-band p { color: var(--muted); margin: 12px auto 26px; max-width: 46ch; }
+		/* ── buy bar ── */
+		.bar { position: fixed; inset: auto 0 0; z-index: 60; background: var(--raised); border-top: 1px solid var(--line); transform: translateY(105%); visibility: hidden; transition: transform .25s, visibility .25s; }
+		.bar.on { transform: none; visibility: visible; }
+		.bar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 11px; }
+		.bar p { margin-right: auto; color: var(--muted); line-height: 1.35; }
+		.bar b { color: var(--text); font-weight: 600; }
 
-		footer { padding: 40px 0 54px; color: var(--dim); font-size: .85rem; }
-		.links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
-		.links a { color: var(--muted); }
-		.links a:hover { color: var(--amber); }
+		/* ── dialogs ── */
+		#keyModal { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(8, 9, 12, .88); align-items: center; justify-content: center; padding: 20px; }
+		.sheet { background: var(--raised); border: 1px solid var(--line); border-radius: 14px; width: min(470px, 100%); padding: 32px 28px; color: var(--text); }
+		.sheet h3 { font: 600 2rem/1.1 var(--pixel); }
+		.sheet p { color: var(--muted); margin-top: 12px; }
+		.sheet p b { color: var(--text); }
+		#keyBox { margin-top: 20px; padding: 17px 12px; border: 1px dashed var(--amber); border-radius: 8px; background: var(--bg); color: var(--amber); font-size: 1.18rem; font-weight: 700; letter-spacing: .04em; text-align: center; user-select: all; overflow-wrap: anywhere; }
+		.sheet .btn { width: 100%; margin-top: 16px; }
+		dialog { margin: auto; border: 0; background: none; padding: 20px; width: min(510px, 100%); }
+		dialog::backdrop { background: rgba(8, 9, 12, .82); }
 
-		/* key modal */
-		#keyModal { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(6,8,13,.85); backdrop-filter: blur(7px); align-items: center; justify-content: center; padding: 20px; }
+		@media (max-width: 900px) {
+			.hero-top, .split, .split.flip, .head, .faq, .price-grid { grid-template-columns: minmax(0, 1fr); }
+			.split.flip > :first-child { order: 0; }
+			.head .copy { margin-top: 6px; }
+			.buy { position: static; }
+			.rest { columns: 1; }
+			.themes { grid-template-columns: minmax(0, 1fr); }
+			.themes .tags { flex-direction: row; }
+			nav .txt { display: none; }
+		}
+		@media (max-width: 560px) {
+			body { font-size: 16px; }
+			.wrap { width: calc(100% - 32px); }
+			.field { padding-inline: 16px; }
+			nav .wrap { gap: 10px; }
+			.cta .btn { flex: 1 1 100%; }
+			.bar .line { display: none; }
+			.bar p span { display: none; }
+			.buy { padding: 22px 18px; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			*, *::before, *::after { transition: none !important; }
+		}
 	</style>
 </head>
 <body>
-<canvas id="stars"></canvas><div class="mesh"></div><div class="grain"></div>
 
-<nav><div class="wrap navin">
-	<a class="brand" href="/"><img src="assets/icon128.png" alt="" /> Itch <b>Toolkit</b></a>
-	<div class="navlinks">
-		<a href="#trailer">Watch</a>
-		<a href="#features">Features</a>
-		<a href="#shots">Screenshots</a>
-		<a href="#pricing">Pricing</a>
-		<a class="btn primary" href="https://chromewebstore.google.com/search/itch.io%20Creator%20Toolkit" target="_blank" rel="noopener">Add to Chrome</a>
-	</div>
+<nav><div class="wrap">
+	<a class="brand" href="/"><img src="assets/icon128.png" alt="" /> Itch Toolkit</a>
+	<a class="txt" href="#inside">What it does</a>
+	<a class="txt" href="#pricing">Pricing</a>
+	<a class="txt" href="#faq">Questions</a>
+	<a class="btn solid small js-install" href="#pricing">Add to Chrome</a>
 </div></nav>
 
-<header class="hero"><div class="wrap">
-	<span class="kicker reveal"><i></i> BUILT BY AN ITCH.IO CREATOR, FOR ITCH.IO CREATORS</span>
-	<h1 class="reveal d1">Everything itch.io <span class="grad">doesn't</span> put in your dashboard:<br />
-		<span class="roto"><span>tag competition.</span><span>de-index warnings.</span><span>buyer countries.</span><span>AI title ideas.</span><span>real trend lines.</span></span>
-	</h1>
-	<p class="sub reveal d2">itch.io gives you views, downloads and revenue. Itch Toolkit adds the parts that actually move them — <b>which tags you can realistically rank for, whether a project got dropped from search, AI title &amp; tagline ideas on the edit page, live tag popularity as you type, and page tools that make people click download.</b> It all runs inside itch.io.</p>
-	<div class="cta-row reveal d3">
-		<a class="btn primary lg" href="https://chromewebstore.google.com/search/itch.io%20Creator%20Toolkit" target="_blank" rel="noopener">Add to Chrome — free</a>
-		<a class="btn ghost lg" href="#trailer">▶ Watch the 40-second tour</a>
-	</div>
-	<div class="trustline reveal d4">
-		<b>Free core, forever</b><span class="sep"></span>
-		<b>No itch password, ever</b><span class="sep"></span>
-		<b>Your data stays in your browser</b>
-	</div>
-
-	<!-- ══ TRAILER ══ -->
-	<div class="trailer reveal d4" id="trailer">
-		<div class="tstage" id="tstage">
-			<span class="tbadge">● THE TOUR</span>
-
-			<div class="tscene" data-i="0">
-				<img src="assets/01_analytics.jpg" alt="Analytics dashboard with trends, funnel and insights" />
-				<div class="tcopy">
-					<div class="tnum">01 — KNOW</div>
-					<div class="thead">The charts itch.io never&nbsp;draws.</div>
-					<div class="tsub">Custom date ranges, a views → downloads → sales funnel, traffic sources, and plain-English insights written from your own numbers.</div>
-				</div>
+<header class="hero">
+	<div class="wrap hero-top">
+		<h1>One of these squares is you.</h1>
+		<div class="hero-copy">
+			<p>Every square is a real asset pack tagged <b>pixel-art</b> on itch.io. When you pick a tag, itch doesn't tell you how many people picked it first. <b>Itch Toolkit does</b>, along with a lot of other things you'd want to know.</p>
+			<div class="cta">
+				<a class="btn solid js-install" href="#pricing">Add to Chrome, it's free</a>
+				<a class="btn line" href="#inside">See what it shows you</a>
 			</div>
-
-			<div class="tscene" data-i="1">
-				<img src="assets/08_onpage.jpg" alt="On-page indexing badge on an itch.io project page" />
-				<div class="tcopy">
-					<div class="tnum">02 — THE SILENT KILLER</div>
-					<div class="thead">Find out you're de-indexed <em>today</em>, not in three months.</div>
-					<div class="tsub">itch can quietly drop a project from search and browse — and never tells you. Toolkit badges every page and pings you the moment it happens.</div>
-				</div>
-			</div>
-
-			<div class="tscene" data-i="2">
-				<img src="assets/03_tag_studio.jpg" alt="Tag Studio showing competition and opportunity scores" />
-				<div class="tcopy">
-					<div class="tnum">03 — GROW</div>
-					<div class="thead">See how many projects already use a&nbsp;tag.</div>
-					<div class="tsub">Live counts inside itch's own tag picker, plus competition, growth per day and an opportunity score that finds the gaps.</div>
-				</div>
-			</div>
-
-			<div class="tscene" data-i="3">
-				<img src="assets/04_css_themes.jpg" alt="CSS theme designer with live preview" />
-				<div class="tcopy">
-					<div class="tnum">04 — STAND OUT</div>
-					<div class="thead">A page that looks like you made it on purpose.</div>
-					<div class="tsub">27 themes, 31 animated backgrounds and 17 drop-in content blocks — designed live, copied as one paste. No CSS knowledge needed.</div>
-				</div>
-			</div>
-
-			<div class="tscene" data-i="4">
-				<img src="assets/05_gif_studio.jpg" alt="GIF studio composing an animated banner" />
-				<div class="tcopy">
-					<div class="tnum">05 — SELL IT</div>
-					<div class="thead">The GIF that makes them stop scrolling.</div>
-					<div class="tsub">Layers, particles and 14 effects, exported as a GIF or an engine-ready sprite sheet — without opening another app.</div>
-				</div>
-			</div>
-
-			<div class="tscene" data-i="5">
-				<img src="assets/02_overview.jpg" alt="Project overview with per-project stats" />
-				<div class="tcopy">
-					<div class="tnum">06 — ALL OF IT</div>
-					<div class="thead">Every project, every number, one screen.</div>
-					<div class="tsub">Free to start. Pro from $2/month — about one bundle sale.</div>
-				</div>
-			</div>
-
-			<div class="tbar" id="tbar"></div>
-		</div>
-	</div>
-</div></header>
-
-<div class="marquee"><div class="marquee-track" id="marq">
-	<span><b>ANALYTICS</b> — trends, funnel, insights</span><span><b>ALERTS</b> — downloads, sales, ratings</span><span><b>TAG RESEARCH</b> — competition &amp; growth</span><span><b>INDEXING</b> — de-index warnings</span><span><b>WIDGETS</b> — sanitizer-proof</span><span><b>CSS THEMES</b> — 27 full looks</span><span><b>GIF STUDIO</b> — export sprite sheets</span><span><b>AI IDEAS</b> — titles &amp; taglines</span><span><b>CONTENT BLOCKS</b> — 17 pasteable</span><span><b>CROSS-PROMO</b> — link your catalogue</span><span><b>BUNDLES</b> — real per-item value</span>
-</div></div>
-
-<!-- ══ PROBLEM / SOLUTION ══ -->
-<section id="why"><div class="wrap">
-	<span class="sec-kick reveal">// why this exists</span>
-	<h2 class="reveal">itch.io is a great store. It's a terrible dashboard.</h2>
-	<p class="lead reveal">Nothing here is a complaint about itch — it's a store, not an analytics company. But if you're actually trying to grow, you hit the same walls every week.</p>
-	<div class="vs">
-		<div class="vscol bad reveal">
-			<span class="vstag">On itch.io alone</span>
-			<h3>You're flying blind</h3>
-			<div class="vsli"><i>✕</i> A view count with no trend, no source, no context</div>
-			<div class="vsli"><i>✕</i> Projects silently dropped from search — no warning, ever</div>
-			<div class="vsli"><i>✕</i> Tags picked by gut feeling and copying bigger devs</div>
-			<div class="vsli"><i>✕</i> Bundle income invisible in your per-project numbers</div>
-			<div class="vsli"><i>✕</i> A page that looks like everyone else's page</div>
-			<div class="vsli"><i>✕</i> You find out a launch flopped a week too late</div>
-		</div>
-		<div class="vscol good reveal d1">
-			<span class="vstag">With Itch Toolkit</span>
-			<h3>You know, then you act</h3>
-			<div class="vsli"><i>✓</i> Trends, funnel, traffic sources and auto-written insights</div>
-			<div class="vsli"><i>✓</i> Every page badged indexed / de-indexed, with alerts</div>
-			<div class="vsli"><i>✓</i> Tag competition, growth per day and opportunity scores</div>
-			<div class="vsli"><i>✓</i> Bundle sales counted, per-item value revealed</div>
-			<div class="vsli"><i>✓</i> 27 themes and 17 content blocks, one paste</div>
-			<div class="vsli"><i>✓</i> Desktop pings for downloads, sales and ratings</div>
+			<p class="fine">Works on the itch.io pages you're already logged in to. Never asks for your password.</p>
 		</div>
 	</div>
 
-	<div class="strip">
-		<div class="stat reveal"><b data-count="12">0</b><span>tools in one dashboard</span></div>
-		<div class="stat reveal d1"><b data-count="32">0</b><span>page themes, live-previewed</span></div>
-		<div class="stat reveal d2"><b data-count="34">0</b><span>pasteable content blocks</span></div>
-		<div class="stat reveal d3"><b data-price="1">$0</b><span>to start — Pro from $2/mo</span></div>
+	<div class="crowd">
+		<div class="wrap crowd-bar">
+			<div>
+				<div class="count" id="count">60,018</div>
+				<p class="count-note" id="countNote" aria-live="polite">asset packs tagged pixel-art. That's 1,668 pages of results.</p>
+			</div>
+			<div class="tags" id="crowdTags" role="group" aria-label="Pick a tag to compare"></div>
+		</div>
+		<div class="field" id="field">
+			<canvas id="crowd" role="img" aria-label="A field of squares, one for every asset pack that uses the selected tag"></canvas>
+			<div class="you" id="you" hidden>you</div>
+			<div class="empty" id="empty"><strong id="emptyBig"></strong><span id="emptySmall"></span></div>
+		</div>
+		<div class="wrap"><p class="cap">Counted on itch.io's game assets pages, 22 December 2026. itch lists 36 projects per page.</p></div>
 	</div>
+</header>
+
+<main id="inside">
+
+<section><div class="wrap split">
+	<div>
+		<p class="headmark"><span class="mark pro">Pro</span></p>
+		<h2>Find out where you're buried</h2>
+		<p class="copy">Tag check-up looks up your project on every tag it uses. This turret pack is lost among 60,018 on <b>pixel-art</b>, and fourth on <b>turret</b>.</p>
+		<p class="copy">It shows which tags brought visitors, which ones are wasting one of your slots, and gives you a better list to paste in.</p>
+	</div>
+	<div><a class="shot" href="assets/shots/tags.webp" target="_blank" rel="noopener"><img src="assets/shots/tags.webp" width="1600" height="1340" alt="Tag check-up: turret is on page 1 at number 4, while pixel-art, 2d, top-down and sprites are buried" /></a></div>
 </div></section>
 
-<!-- ══ FEATURES ══ -->
-<section id="features"><div class="wrap">
-	<span class="sec-kick reveal">// what's inside</span>
-	<h2 class="reveal">Three jobs: know what's happening, grow it, then make it look good.</h2>
-	<p class="lead reveal">Every tool here exists because the default dashboard couldn't answer a question I actually had while shipping 36 projects.</p>
-
-	<div class="fgroup">
-		<div class="fghead reveal"><b>01 / KNOW</b><span>what's actually going on</span><div class="rule"></div></div>
-		<div class="grid3">
-			<div class="card reveal"><span class="ic">📊</span><h3>Real analytics</h3><p>Interactive trends, custom date ranges, a views → downloads → sales funnel, traffic sources and a portfolio leaderboard. The stuff a store page never shows you.</p></div>
-			<div class="card reveal d1"><span class="ic">🔎</span><h3>Indexing monitor<span class="pro">Pro</span></h3><p>itch can drop a project from search and browse without a word. Toolkit reads each page's own robots tag, badges it, and warns you the day it changes.</p></div>
-			<div class="card reveal d2"><span class="ic">🔔</span><h3>Alerts &amp; weekly recap<span class="pro">Pro</span></h3><p>Desktop pings for new downloads, sales, ratings and bundle changes, plus a Monday summary. Opt-in, checked on your schedule.</p></div>
-			<div class="card reveal"><span class="ic">📦</span><h3>Bundle intelligence</h3><p>See what a bundle is really worth — per-item prices pulled from every project, total value against the bundle price, sales and views in one place.</p></div>
-			<div class="card reveal"><span class="ic">🌍</span><h3>Payments &amp; buyer countries</h3><p>Every payment itch has ever taken, read from your own dashboard — including bundle sales, which the per-project counter silently leaves out. Pie charts by country and by project, with revenue splits handled so co-op bundles don't skew the totals.</p></div>
-			<div class="card reveal d1"><span class="ic">💬</span><h3>Comment &amp; rating inbox</h3><p>Every unanswered comment across your whole catalogue in one list, oldest first, with the urgent ones flagged. Ratings roll up per project and across the catalogue, weighted properly.</p></div>
-			<div class="card reveal d2"><span class="ic">🏷️</span><h3>Sale performance tracker</h3><p>What a sale or bundle actually earned while it ran — contributors, average contribution, progress against the goal — instead of a number that vanishes when it ends.</p></div>
-			<div class="card reveal d2"><span class="ic">☁️</span><h3>Cloud sync<span class="pro">Pro</span></h3><p>Your watchlist, starred tags and settings follow you between machines. Analytics stay local — they're never uploaded.</p></div>
-		</div>
+<section><div class="wrap">
+	<div class="head">
+		<div><p class="headmark"><span class="mark free">Free</span></p><h2>See who's actually buying</h2></div>
+		<p class="copy">Every payment itch has recorded for you, on one spinning globe. Bundle sales are included, and if you split a bundle with other creators you see <b>your share</b>, not the full price.</p>
 	</div>
+	<div class="wide"><a class="shot" href="assets/shots/payments.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/payments.webp" width="2000" height="1289" alt="Payments tab with a globe of buyer countries beside a table of sales and share per country" /></a></div>
+</div></section>
 
-	<div class="fgroup">
-		<div class="fghead reveal"><b>02 / GROW</b><span>get found by more people</span><div class="rule"></div></div>
-		<div class="grid3">
-			<div class="card reveal"><span class="ic">🏷️</span><h3>Tag research<span class="pro">Pro</span></h3><p>For every tag: how many projects already use it, how fast that number is growing per day, which tags it pairs with, and an opportunity score ranking where you can realistically get seen. Copy the shortlist straight into itch's tag field.</p></div>
-			<div class="card reveal d1"><span class="ic">⭐</span><h3>Starred tag shortcuts</h3><p>Star the tags you reuse, then drop them in with one click from a panel inside itch's own editor — on existing projects and brand-new uploads.</p></div>
-			<div class="card reveal d2"><span class="ic">🔗</span><h3>Cross-promotion</h3><p>Auto-build a "more from this creator" grid from your own catalogue — covers, links, price badges — so every page feeds the next one.</p></div>
-			<div class="card reveal"><span class="ic">🤖</span><h3>AI titles &amp; taglines<span class="pro">Pro</span></h3><p>Generates project titles and short taglines from your own page, right on the edit screen. Click one to apply it, click again to undo, hit "More" for fresh ideas — for when the name you've stared at for a week stopped making sense.</p></div>
-			<div class="card reveal d1"><span class="ic">👀</span><h3>Watchlist</h3><p>Track any project or bundle — yours or someone else's — and watch how their numbers, price and indexing move over time.</p></div>
-			<div class="card reveal d1"><span class="ic">📈</span><h3>Discoverability score</h3><p>A six-point check per project — cover, tags, description, devlog, indexing — so there's always an obvious next fix.</p></div>
-			<div class="card reveal"><span class="ic">⏱️</span><h3>Update-cadence nudges</h3><p>Sorts your projects by how long since you last touched them, so the ones going quiet are obvious before the algorithm notices.</p></div>
-			<div class="card reveal d2"><span class="ic">🧮</span><h3>Live tag counts</h3><p>While you're typing tags into itch's own picker, every option shows how many projects already use it — split by games, assets and tools — so you can tell a 300k-project tag from a 900-project one before you commit.</p></div>
-		</div>
+<section><div class="wrap split flip">
+	<div>
+		<p class="headmark"><span class="mark pro">Pro</span></p>
+		<h2>Catch a project that vanished</h2>
+		<p class="copy">A project can be live, with a working link, and still be missing from itch's search and browse pages. It's easy to go months without noticing.</p>
+		<p class="copy">Toolkit marks every project <b>indexed</b>, <b>pending</b> or <b>removed</b>, and can alert you on your desktop when that changes.</p>
 	</div>
+	<div><a class="shot" href="assets/shots/index.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/index.webp" width="1624" height="828" alt="Project table where Harbor Town 16x16 is marked Removed while the others are Indexed" /></a></div>
+</div></section>
 
-	<div class="fgroup">
-		<div class="fghead reveal"><b>03 / STAND OUT</b><span>a page worth landing on</span><div class="rule"></div></div>
-		<div class="grid3">
-			<div class="card reveal"><span class="ic">🎨</span><h3>CSS theme designer<span class="pro">Pro</span></h3><p>32 themes and 32 animated backgrounds, separate live previews for project pages and profiles, custom buttons, card hovers and a scrollbar designer. Save your own themes and they sync across machines. Copy one block of CSS.</p></div>
-			<div class="card reveal d1"><span class="ic">🧩</span><h3>Content blocks<span class="pro">Pro</span></h3><p>34 pasteable HTML blocks — hero headers, stat bands, featured-project cards, spec tables, roadmaps with status pills, FAQ accordions, terminals, tickers and more. Styled by your theme, tuned in the studio, and built to survive itch's sanitizer intact.</p></div>
-			<div class="card reveal d2"><span class="ic">🧱</span><h3>Page widgets</h3><p>Banners, callouts, spec tables, columns, changelogs and more — generated to survive itch's HTML sanitizer, so the preview is what actually saves.</p></div>
-			<div class="card reveal"><span class="ic">🎬</span><h3>GIF &amp; sprite studio</h3><p>Compose layers, add particles and 23 effects, then export a GIF or an engine-ready sprite sheet. Eight export presets sized for itch covers, banners, X, Discord and Steam — with a target file size it actually hits. Editor free, export with Pro.</p></div>
-			<div class="card reveal d1"><span class="ic">🖼️</span><h3>Game embed cards</h3><p>Customisable embed widgets with themes, animations and badges — for devlogs, jam pages, or anywhere you link your work.</p></div>
-			<div class="card reveal"><span class="ic">⌨️</span><h3>CSS editor, in the page<span class="pro">Pro</span></h3><p>itch's custom-CSS box is a tiny textarea. Toolkit adds a proper editor beside it — syntax highlighting, line numbers, format and minify, find, a live count against itch's 5,120-character cap, and a drawer of every image you've uploaded with its URL.</p></div>
-			<div class="card reveal d1"><span class="ic">🎛️</span><h3>Make it yours</h3><p>Choose which columns your project table shows, which rows the on-page panel displays, and flip itch.io's own dark mode from the popup. Your choices sync with your account.</p></div>
-			<div class="card reveal d2"><span class="ic">⚡</span><h3>Lives inside itch.io</h3><p>No separate app, no dashboard to learn, no password handed over. It reads the pages you're already logged into and adds what's missing.</p></div>
+<section><div class="wrap">
+	<div class="head">
+		<div><p class="headmark"><span class="mark pro">Pro</span></p><h2>Stop looking like the default page</h2></div>
+		<p class="copy">37 themes and 34 ready-made page blocks. Pick one, adjust it with a live preview, then paste it into itch. No CSS knowledge needed, though itch does have to switch on custom CSS for your account, which is free to ask for.</p>
+	</div>
+	<div class="themes">
+		<div class="tags" id="themeTags" role="group" aria-label="Preview a theme">
+			<button type="button" data-t="neon" aria-pressed="true">Neon Arcade</button>
+			<button type="button" data-t="cozy" aria-pressed="false">Cozy</button>
+			<button type="button" data-t="hellfire" aria-pressed="false">Hellfire</button>
+			<button type="button" data-t="sakura" aria-pressed="false">Sakura</button>
+		</div>
+		<div class="shot stage" id="stage">
+			<img class="on" data-t="neon" src="assets/shots/theme-neon.webp" width="1520" height="916" alt="A project page in the Neon Arcade theme" />
+			<img data-t="cozy" loading="lazy" src="assets/shots/theme-cozy.webp" width="1520" height="916" alt="The same page in the Cozy theme" />
+			<img data-t="hellfire" loading="lazy" src="assets/shots/theme-hellfire.webp" width="1520" height="916" alt="The same page in the Hellfire theme" />
+			<img data-t="sakura" loading="lazy" src="assets/shots/theme-sakura.webp" width="1520" height="916" alt="The same page in the Sakura theme" />
 		</div>
 	</div>
 </div></section>
 
-<!-- ══ SCREENSHOTS ══ -->
-<section id="shots"><div class="wrap">
-	<span class="sec-kick reveal">// see it</span>
-	<h2 class="reveal">Actual screenshots. Nothing mocked up.</h2>
-	<p class="lead reveal">Revenue figures are blurred — everything else is the real thing, running on a real account.</p>
-	<div class="shots">
-		<a class="shot reveal" href="assets/01_analytics.jpg" target="_blank"><img loading="lazy" src="assets/01_analytics.jpg" alt="Analytics: trends, funnel, insights" /><span class="cap">Trends, funnel &amp; auto-insights</span></a>
-		<a class="shot reveal d1" href="assets/02_overview.jpg" target="_blank"><img loading="lazy" src="assets/02_overview.jpg" alt="Every project at a glance" /><span class="cap">Every project at a glance</span></a>
-		<a class="shot reveal d2" href="assets/03_tag_studio.jpg" target="_blank"><img loading="lazy" src="assets/03_tag_studio.jpg" alt="Tag studio with opportunity scores" /><span class="cap">Tag competition &amp; opportunity</span></a>
-		<a class="shot reveal" href="assets/04_css_themes.jpg" target="_blank"><img loading="lazy" src="assets/04_css_themes.jpg" alt="CSS theme designer" /><span class="cap">CSS designer, live preview</span></a>
-		<a class="shot reveal d1" href="assets/05_gif_studio.jpg" target="_blank"><img loading="lazy" src="assets/05_gif_studio.jpg" alt="GIF studio" /><span class="cap">GIF &amp; sprite studio</span></a>
-		<a class="shot reveal d2" href="assets/06_widgets.jpg" target="_blank"><img loading="lazy" src="assets/06_widgets.jpg" alt="Page widgets" /><span class="cap">Sanitizer-proof page widgets</span></a>
-		<a class="shot reveal" href="assets/07_score.jpg" target="_blank"><img loading="lazy" src="assets/07_score.jpg" alt="Discoverability checklist" /><span class="cap">Discoverability score</span></a>
-		<a class="shot reveal d1" href="assets/08_onpage.jpg" target="_blank"><img loading="lazy" src="assets/08_onpage.jpg" alt="On-page indexing badge" /><span class="cap">Indexing badge on any page</span></a>
-		<a class="shot reveal d2" href="assets/09_ai.jpg" target="_blank"><img loading="lazy" src="assets/09_ai.jpg" alt="AI title and tagline ideas" /><span class="cap">AI titles &amp; taglines</span></a>
+<section><div class="wrap split">
+	<div>
+		<p class="headmark"><span class="mark free">Free</span></p>
+		<h2>Answer people before they give up</h2>
+		<p class="copy">Someone's download is broken on a project you haven't opened since spring. Inbox collects the unanswered comments from all your projects and puts the ones that sound like a problem first.</p>
+	</div>
+	<div><a class="shot" href="assets/shots/inbox.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/inbox.webp" width="1544" height="888" alt="Inbox with two comments flagged as looking like a problem above three ordinary ones" /></a></div>
+</div></section>
+
+<section><div class="wrap">
+	<div class="head">
+		<div><p class="headmark"><span class="mark free">Free</span></p><h2>Know what worked last week</h2></div>
+		<p class="copy">Views, downloads and sales on one chart, over any dates you like. Where visitors came from, which day of the week is busiest, and a few plain sentences about what changed.</p>
+	</div>
+	<div class="wide"><a class="shot" href="assets/shots/analytics.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/analytics.webp" width="2000" height="1436" alt="Analytics with a 90-day trend chart, a views to sales funnel and written insights" /></a></div>
+</div></section>
+
+<section><div class="wrap split flip">
+	<div>
+		<p class="headmark"><span class="mark free">Free</span></p>
+		<h2>It comes along while you browse</h2>
+		<p class="copy">Open any project on itch.io, yours or not, and a small panel shows its rating, AI disclosure, price, followers and the bundles it's in.</p>
+	</div>
+	<div>
+		<a class="shot" href="assets/shots/onpage.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/onpage.webp" width="1200" height="650" alt="The Toolkit panel open on a live itch.io asset pack page" /></a>
+		<p class="cap">On one of my own packs, live on itch.io.</p>
 	</div>
 </div></section>
 
-<!-- ══ PRICING ══ -->
+<section><div class="wrap">
+	<h2>And the rest of it</h2>
+	<ul class="rest">
+		<li><h3>Live tag counts <span class="mark free">Free</span></h3><p>The number of projects using a tag, right inside itch's tag picker while you type.</p></li>
+		<li><h3>Alerts and a weekly recap <span class="mark pro">Pro</span></h3><p>Desktop alerts for new downloads, sales, ratings and bundle changes.</p></li>
+		<li><h3>AI titles and taglines <span class="mark pro">Pro</span></h3><p>Suggestions on the edit page. One click to apply, one click to undo.</p></li>
+		<li><h3>GIF and sprite studio <span class="mark pro">Export is Pro</span></h3><p>Layers, particles and effects, sized for itch covers, Steam, Discord and X. The editor is free.</p></li>
+		<li><h3>Watchlist <span class="mark free">3 free</span></h3><p>Follow any project's price, ratings and search status over time. Unlimited on Pro.</p></li>
+		<li><h3>Bundle tracking <span class="mark free">Free</span></h3><p>Sales, views and earnings for your bundles and sales, even after they end.</p></li>
+		<li><h3>Page widgets <span class="mark pro">3 free, all on Pro</span></h3><p>Banners, changelogs, spec tables and more, built so itch saves them as shown.</p></li>
+		<li><h3>CSS editor inside itch <span class="mark free">Free</span></h3><p>Highlighting, line numbers and a live count against itch's character limit.</p></li>
+		<li><h3>Discoverability score <span class="mark free">Free</span></h3><p>A short checklist for each project, so the next fix is obvious.</p></li>
+		<li><h3>Sync <span class="mark free">Free</span></h3><p>Your watchlist, starred tags and settings on every computer you use.</p></li>
+	</ul>
+	<p class="cap" style="margin-top:26px">Dashboard screenshots show the real extension filled with an example catalogue, so nobody's private sales are on display. The tag counts in them are real.</p>
+</div></section>
+</main>
+
 <section id="pricing"><div class="wrap">
-	<span class="sec-kick reveal">// pricing</span>
-	<h2 class="reveal">Free where it counts. Pro when it pays for itself.</h2>
-	<p class="lead reveal">The analytics dashboard — the part you'll open every day — is free with no time limit and no project cap.</p>
-	<div class="bill-toggle reveal" role="tablist" aria-label="Billing period">
-		<span class="knob" id="billKnob"></span>
-		<button id="tabMonthly" role="tab">Monthly</button>
-		<button id="tabAnnual" class="active" role="tab">Annual <span class="save-badge">SAVE 60%</span></button>
+	<div class="head">
+		<h2>Start free. Go Pro when you want the answers.</h2>
+		<p class="copy">Free isn't a trial. Analytics, payments and the inbox stay free, with no project limit.</p>
 	</div>
-	<div class="plans">
-		<div class="plan reveal">
-			<span class="tag">FREE</span>
-			<div class="price">$0 <span class="unit">forever</span></div>
-			<p class="billed-note">No account cap, no trial timer</p>
-			<ul>
-				<li>Full analytics dashboard &amp; interactive charts</li>
-				<li>Conversion funnel, traffic sources, leaderboard</li>
-				<li>Core widgets, cross-promo grid + discoverability score</li>
-				<li>GIF Studio editor &amp; CSS designer preview</li>
-				<li>Starred tag shortcuts inside itch's editor</li>
-				<li>Watchlist (up to 3 projects)</li>
-				<li class="no">Alerts, tag research &amp; indexing monitor</li>
-				<li class="no">Copyable theme CSS, content blocks &amp; GIF export</li>
-			</ul>
-		</div>
-		<div class="plan featured reveal d1">
-			<span class="tag">★ PRO</span>
-			<div class="price"><span class="was" id="priceWas">$5</span><span class="amt" id="priceAmt">$2</span> <span class="unit">/ month</span><span class="save-inline" id="priceSave">60% OFF</span></div>
-			<p class="billed-note" id="billedNote">Billed $24 once a year</p>
-			<ul>
-				<li><b>Everything in Free</b>, plus:</li>
-				<li>Download, sale &amp; rating alerts + weekly recap</li>
-				<li>Tag research with growth &amp; opportunity scores</li>
-				<li>Search-indexing monitoring &amp; de-index warnings</li>
-				<li>AI title &amp; tagline suggestions</li>
-				<li>All widgets + copyable theme CSS &amp; content blocks</li>
-				<li>GIF &amp; sprite-sheet export, unlimited watchlist</li>
-				<li>Cloud sync across devices</li>
-			</ul>
-			<div class="cta-row" style="margin-top:18px;">
-				<a class="btn primary" href="#" id="buyPro" style="width:100%;">Get Pro</a>
+	<div class="price-grid">
+		<div class="buy">
+			<div class="period" role="group" aria-label="Billing period">
+				<button type="button" id="tabAnnual" aria-pressed="true">Yearly, save 60%</button>
+				<button type="button" id="tabMonthly" aria-pressed="false">Monthly</button>
 			</div>
-			<div class="worth"><b>Worth it at one sale.</b> A year of Pro costs about what a single bundle payout brings in — and finding one de-indexed project pays for a decade of it.</div>
-			<p style="margin-top:14px; color:var(--dim); font-size:.82rem;">Billed securely by Paddle. Cancel anytime — see the <a href="/refunds/">refund policy</a>.</p>
+			<div class="amount"><b id="priceAmt">$2</b><span>per month</span></div>
+			<p class="billed" id="billedNote">$24 billed once a year</p>
+			<button type="button" class="btn solid" data-buy>Get Pro</button>
+			<p class="terms">Secure checkout by Paddle. Cancel anytime and keep Pro until your paid time runs out. Sales are final, so <b>try the free version first</b>. <a href="/refunds/">Refund policy</a></p>
+			<ol class="steps">
+				<li><b>Add the extension</b> to Chrome and sign in.</li>
+				<li><b>Buy Pro with the same email.</b></li>
+				<li><b>Pro unlocks by itself.</b> You also get a key as a backup.</li>
+			</ol>
 		</div>
+		<div class="tablebox"><table>
+			<thead><tr><th scope="col">What you get</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Analytics, funnel and traffic sources</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Payments and buyer countries</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Comment inbox</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Tag counts while you type</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Watchlist</th><td>3 projects</td><td class="yes">Unlimited</td></tr>
+				<tr><th scope="row">Page widgets</th><td>3 types</td><td class="yes">All</td></tr>
+				<tr><th scope="row">Tag check-up and tag research</th><td class="no">No</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Search status for every project</th><td class="no">No</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Desktop alerts and weekly recap</th><td class="no">No</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">Best days for sales</th><td class="no">No</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">37 themes and 34 page blocks</th><td>Preview</td><td class="yes">Copy and use</td></tr>
+				<tr><th scope="row">GIF and sprite sheet export</th><td>Edit only</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">AI titles and taglines</th><td class="no">No</td><td class="yes">Yes</td></tr>
+			</tbody>
+		</table></div>
 	</div>
 </div></section>
 
-<!-- ══ FAQ ══ -->
-<section id="faq"><div class="wrap">
-	<span class="sec-kick reveal">// faq</span>
-	<h2 class="reveal">Questions, answered straight</h2>
-	<div class="faq reveal" style="max-width:780px; margin-top:26px;">
-		<details><summary>Do you ever see my itch.io password?</summary><p>No — and there's nowhere to type one. Toolkit works inside pages you're already logged into in your own browser, the same way you'd read them yourself.</p></details>
-		<details><summary>Where does my data go?</summary><p>Your analytics are processed locally in your browser and never uploaded. Only your account email and the settings you choose to sync are stored. Full details in the <a href="/privacy/">privacy policy</a>.</p></details>
-		<details><summary>Is this affiliated with itch.io?</summary><p>No. Itch Toolkit is an independent tool built by a fellow itch.io creator, and is not endorsed by or affiliated with itch corp.</p></details>
-		<details><summary>Do I need Pro to get value out of it?</summary><p>No. The analytics dashboard, funnel, traffic sources, leaderboard, core widgets and the GIF editor are free with no time limit. Pro adds the growth tools: alerts, tag research, indexing monitoring, AI suggestions and exports.</p></details>
-		<details><summary>Can I cancel anytime?</summary><p>Yes, one click from your account. You keep Pro until the end of the period you paid for. Payments are handled by Paddle, our merchant of record.</p></details>
-		<details><summary>What happens to my themes if I stop paying?</summary><p>Nothing you've already pasted into itch.io is affected — that CSS lives on your pages and is yours. You'd just lose the ability to copy new ones out of the studio.</p></details>
+<section id="faq"><div class="wrap faq">
+	<h2>Fair questions</h2>
+	<div>
+		<details><summary>Do you see my itch.io password?</summary><p>No, and there's nowhere to type it. Toolkit reads the itch.io pages you're already logged in to, in your own browser.</p></details>
+		<details><summary>Where does my sales data go?</summary><p>Nowhere. Your analytics and payments are read and kept in your browser. If you make an account, only your email and the settings you sync are stored. AI suggestions send the project's title and short description, and only when you ask for them. The <a href="/privacy/">privacy policy</a> has the details.</p></details>
+		<details><summary>Can I cancel?</summary><p>Yes, from the extension or your Paddle receipt. You keep Pro until the end of the time you've paid for.</p></details>
+		<details><summary>What happens to my page if I stop paying?</summary><p>Nothing. Anything you've pasted into itch.io stays there and it's yours. You just can't copy new themes or blocks.</p></details>
+		<details><summary>Will this get me more sales?</summary><p>I can't promise that. It shows you what's going on, like a tag that buries you or a project that left search. Fixing it is up to you.</p></details>
+		<details><summary>Is this made by itch.io?</summary><p>No. I'm RehanDev, and I've published more than a hundred projects on itch.io. I built this because I needed it. It isn't affiliated with or endorsed by itch corp.</p></details>
 	</div>
 </div></section>
 
-<div class="cta-band"><div class="wrap">
-	<h2 class="reveal">Your dashboard is waiting.</h2>
-	<p class="reveal d1">Install it, open itch.io, and see the first thing you didn't know about your own projects — usually within a minute.</p>
-	<a class="btn primary lg reveal d2" href="https://chromewebstore.google.com/search/itch.io%20Creator%20Toolkit" target="_blank" rel="noopener">Add to Chrome — it's free</a>
+<div class="end"><div class="wrap">
+	<h2>Your numbers are already there. Go look.</h2>
+	<a class="btn js-install" href="#pricing">Add to Chrome, it's free</a>
 </div></div>
 
 <footer><div class="wrap">
 	<div class="links">
-		<a href="#pricing">Pricing</a>
-		<a href="/terms/">Terms of Service</a>
-		<a href="/privacy/">Privacy Policy</a>
-		<a href="/refunds/">Refund Policy</a>
-		<a href="https://www.rehandev.xyz/">rehandev.xyz</a>
-		<a href="mailto:rehanfaisal123@gmail.com">Contact</a>
+		<a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a>
+		<a href="https://www.rehandev.xyz/">rehandev.xyz</a><a href="mailto:rehanfaisal123@gmail.com">Contact</a>
 	</div>
-	<p>© 2026 RehanDev · Itch Toolkit is an independent tool and is not affiliated with or endorsed by itch corp.</p>
+	<p>© 2026 RehanDev. Itch Toolkit is an independent tool, not affiliated with or endorsed by itch corp.</p>
 </div></footer>
 
+<div class="bar" id="bar"><div class="wrap">
+	<p><b>Itch Toolkit Pro</b><br /><span>From $2 a month, billed yearly</span></p>
+	<a class="btn line small js-install" href="#pricing">Add to Chrome</a>
+	<a class="btn solid small" href="#pricing">Get Pro</a>
+</div></div>
+
 <!-- purchase success: license key -->
-<div id="keyModal">
-	<div style="background:var(--bg2); border:1px solid var(--border); border-radius:18px; max-width:460px; width:100%; padding:34px 30px; text-align:center; box-shadow:0 0 60px rgba(242,183,5,.15);">
-		<div style="font-size:2.4rem;">🎉</div>
-		<h3 style="font-size:1.4rem; margin:8px 0 6px;">You're Pro!</h3>
-		<p style="color:var(--muted); font-size:.92rem; margin-bottom:18px;">Copy your license key and paste it into the extension — open the Toolkit dashboard → <b>Tools → Membership</b>.</p>
-		<div id="keyBox" style="font-family:var(--mono); font-size:1.15rem; font-weight:700; letter-spacing:1px; color:var(--amber); background:var(--card); border:1px dashed var(--border); border-radius:12px; padding:16px; user-select:all;">…</div>
-		<button id="keyCopy" class="btn primary" style="margin-top:16px; width:100%;">Copy key</button>
-		<p style="color:var(--dim); font-size:.8rem; margin-top:14px;">Keep it safe — it's how the extension unlocks Pro. Bookmark this page: opening it again shows the same key. Signed into the extension with the email you paid with (Google, or a confirmed email)? Pro unlocks there on its own — no key needed.</p>
-	</div>
-</div>
+<div id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyTitle"><div class="sheet">
+	<h3 id="keyTitle">You're Pro</h3>
+	<p>If you signed in to the extension with the email you just used, Pro unlocks there by itself. Otherwise paste this key under <b>Tools, then Membership</b>.</p>
+	<div id="keyBox">…</div>
+	<button id="keyCopy" class="btn solid" type="button">Copy key</button>
+	<p>Bookmark this page. Opening it again shows the same key.</p>
+</div></div>
+
+<!-- shown only while STORE_URL is empty -->
+<dialog id="soon" aria-labelledby="soonTitle"><div class="sheet">
+	<h3 id="soonTitle">Almost there</h3>
+	<p>Itch Toolkit isn't on the Chrome Web Store yet, so I'm not taking payments from people who can't install it. Send me an email and I'll tell you the day it's live.</p>
+	<a class="btn solid" href="mailto:rehanfaisal123@gmail.com?subject=Tell%20me%20when%20Itch%20Toolkit%20is%20live">Email me when it's live</a>
+	<form method="dialog"><button class="btn line">Close</button></form>
+</div></dialog>
 
 <script>
-/* ── starfield ── */
+/* ═══════════════════════════════════════════════════════════════════════
+   LAUNCH SWITCH. Paste the Chrome Web Store link between the quotes, e.g.
+   "https://chromewebstore.google.com/detail/…". Until then the install
+   buttons say it's coming, and only people who arrive from inside the
+   extension (they already have it) can pay.
+   ═══════════════════════════════════════════════════════════════════════ */
+var STORE_URL = "";
+
+var PARAMS = new URLSearchParams(location.search);
+var PREFILL_EMAIL = PARAMS.get("email") || "";   // the extension's Get Pro link adds this
+var PREFILL_CODE = PARAMS.get("code") || "";     // /?code=ABC applies a discount at checkout
+var CAN_BUY = !!(STORE_URL || PREFILL_EMAIL || PREFILL_CODE);
+
+function showSoon() { var d = document.getElementById("soon"); if (d.showModal) d.showModal(); }
+document.querySelectorAll(".js-install").forEach(function (a) {
+	if (STORE_URL) { a.href = STORE_URL; a.target = "_blank"; a.rel = "noopener"; }
+	else a.addEventListener("click", function (e) { e.preventDefault(); showSoon(); });
+});
+
+/* ── the crowd: one square per real project ── */
 (function () {
-	var c = document.getElementById("stars"), x = c.getContext("2d"), st = [], w, h;
-	function size() { w = c.width = innerWidth; h = c.height = innerHeight; st = [];
-		for (var i = 0; i < Math.min(150, Math.round(w * h / 13000)); i++)
-			st.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.25 + .25, a: Math.random(), s: Math.random() * .015 + .004 }); }
-	function draw() { x.clearRect(0, 0, w, h);
-		for (var i = 0; i < st.length; i++) { var p = st[i]; p.a += p.s; var o = .25 + Math.abs(Math.sin(p.a)) * .6;
-			x.fillStyle = "rgba(242,183,5," + (o * .55) + ")"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }
-		requestAnimationFrame(draw); }
-	addEventListener("resize", size); size(); draw();
+	// itch.io/game-assets/tag-<tag>, read 22 Dec 2026. Update both together.
+	var TAGS = [["pixel-art", 60018, 41237], ["tileset", 13454, 8020], ["roguelike", 2582, 1204], ["tower-defense", 624, 131], ["turret", 66, 3]];
+	var cv = document.getElementById("crowd"), cx = cv.getContext("2d"), field = document.getElementById("field");
+	var you = document.getElementById("you"), empty = document.getElementById("empty"), count = document.getElementById("count"), note = document.getElementById("countNote");
+	var full = document.createElement("canvas"), cur = 0, shown = TAGS[0][1], cols = 1, pitch = 3, dpr = 1, raf = 0;
+	var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	var fmt = function (n) { return n.toLocaleString("en-US"); };
+
+	// Draw all of the biggest tag once, off screen; showing fewer is just a crop.
+	function build() {
+		var w = field.clientWidth - parseFloat(getComputedStyle(field).paddingLeft) * 2;
+		if (w < 50) return;   // opened in a background tab: no size yet, the observer calls again
+		dpr = Math.min(3, window.devicePixelRatio || 1);
+		pitch = w < 700 ? 2 : 3;
+		cols = Math.floor(w / pitch);
+		var rows = Math.ceil(TAGS[0][1] / cols), s = (pitch - 1) * dpr;
+		cv.width = full.width = Math.round(w * dpr); cv.height = full.height = Math.round(rows * pitch * dpr);
+		cv.style.height = rows * pitch + "px";
+		var f = full.getContext("2d"), tones = ["#3b404d", "#454b59", "#333845"], seed = 9;
+		for (var t = 0; t < 3; t++) {
+			f.fillStyle = tones[t]; seed = 9;
+			for (var i = 0; i < TAGS[0][1]; i++) {
+				seed = (seed * 16807) % 2147483647;
+				if (seed % 3 === t) f.fillRect(Math.round(i % cols * pitch * dpr), Math.round(Math.floor(i / cols) * pitch * dpr), s, s);
+			}
+		}
+		paint(shown); mark();
+	}
+	function paint(n) {
+		if (cols < 2) return;
+		var rowH = pitch * dpr, whole = Math.floor(n / cols), rest = n % cols;
+		cx.clearRect(0, 0, cv.width, cv.height);
+		if (whole) cx.drawImage(full, 0, 0, cv.width, Math.round(whole * rowH), 0, 0, cv.width, Math.round(whole * rowH));
+		if (rest) cx.drawImage(full, 0, Math.round(whole * rowH), Math.round(rest * rowH), rowH, 0, Math.round(whole * rowH), Math.round(rest * rowH), rowH);
+	}
+	function mark() {
+		var i = TAGS[cur][2], x = i % cols * pitch, y = Math.floor(i / cols) * pitch, k = pitch * 2.4;
+		cx.fillStyle = "#111216"; cx.fillRect((x - k) * dpr, (y - k) * dpr, (k * 2 + pitch) * dpr, (k * 2 + pitch) * dpr);
+		cx.fillStyle = "#f2b705"; cx.fillRect((x - pitch) * dpr, (y - pitch) * dpr, pitch * 3 * dpr, pitch * 3 * dpr);
+		you.hidden = false;
+		you.style.left = Math.max(cv.offsetLeft + 22, cv.offsetLeft + x + pitch / 2) + "px";
+		you.style.top = cv.offsetTop + y - pitch - 8 + "px";
+	}
+	function pick(n) {
+		cur = n; var tag = TAGS[n][0], to = TAGS[n][1], from = shown, t0 = performance.now(), pages = Math.ceil(to / 36);
+		buttons.forEach(function (b, k) { b.setAttribute("aria-pressed", k === n); });
+		note.textContent = "asset packs tagged " + tag + ". That's " + fmt(pages) + " pages of results.";
+		you.hidden = true;
+		empty.classList.toggle("on", to < 5000);
+		if (to < 5000) {
+			document.getElementById("emptyBig").textContent = to < 100 ? "That's everyone." : "Room to be seen.";
+			document.getElementById("emptySmall").textContent = to < 100 ? "All " + to + " fit on " + pages + " pages. Same itch.io, same kind of asset pack, a different tag." : "Same scale as pixel-art. " + fmt(TAGS[0][1] - to) + " fewer packs to compete with.";
+		}
+		cancelAnimationFrame(raf);
+		(function step(t) {
+			var p = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 700)), e = 1 - Math.pow(1 - p, 3);
+			shown = Math.round(from + (to - from) * e);
+			count.textContent = fmt(shown);
+			paint(shown);
+			if (p < 1) raf = requestAnimationFrame(step); else if (cols > 1) mark();
+		})(t0);
+	}
+	var buttons = TAGS.map(function (t, k) {
+		var b = document.createElement("button"); b.type = "button"; b.textContent = t[0];
+		b.setAttribute("aria-pressed", k === 0); b.addEventListener("click", function () { pick(k); });
+		document.getElementById("crowdTags").appendChild(b); return b;
+	});
+	build();
+	// Watch the element, not the window: a scrollbar appearing changes one and not the other.
+	var last = field.clientWidth, wait = 0;
+	new ResizeObserver(function () { if (field.clientWidth === last) return; last = field.clientWidth; clearTimeout(wait); wait = setTimeout(build, 100); }).observe(field);
 })();
 
-/* ── reveal on scroll ── */
-(function () {
-	var io = new IntersectionObserver(function (es) {
-		es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-	}, { threshold: .12, rootMargin: "0px 0px -8% 0px" });
-	document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
-})();
-
-/* ── card cursor glow ── */
-document.querySelectorAll(".card").forEach(function (el) {
-	el.addEventListener("mousemove", function (e) {
-		var r = el.getBoundingClientRect();
-		el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
-		el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+/* ── theme preview ── */
+document.querySelectorAll("#themeTags button").forEach(function (b) {
+	b.addEventListener("click", function () {
+		document.querySelectorAll("#themeTags button").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+		document.querySelectorAll("#stage img").forEach(function (i) { i.classList.toggle("on", i.dataset.t === b.dataset.t); });
 	});
 });
 
-/* ── marquee duplication (seamless) ── */
-(function () { var m = document.getElementById("marq"); if (m) m.innerHTML += m.innerHTML; })();
-
-/* ── count-up ── */
+/* ── buy bar: after the hero, but not on top of the pricing or the end ── */
 (function () {
+	var bar = document.getElementById("bar"), seen = new Set();
+	if (!("IntersectionObserver" in window)) return;
 	var io = new IntersectionObserver(function (es) {
-		es.forEach(function (e) {
-			if (!e.isIntersecting) return;
-			var el = e.target, target = parseInt(el.dataset.count, 10); io.unobserve(el);
-			var t0 = performance.now();
-			(function step(ts) { var p = Math.min((ts - t0) / 1100, 1);
-				el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-				if (p < 1) requestAnimationFrame(step); })(t0);
-		});
-	}, { threshold: .5 });
-	document.querySelectorAll(".stat b[data-count]").forEach(function (el) { io.observe(el); });
-})();
-
-/* ── TRAILER player ── */
-(function () {
-	var stage = document.getElementById("tstage");
-	if (!stage) return;
-	var scenes = [].slice.call(stage.querySelectorAll(".tscene"));
-	var bar = document.getElementById("tbar");
-	var DUR = 6500, i = -1, timer = null, playing = false, started = false;
-
-	scenes.forEach(function (_, n) {
-		var d = document.createElement("div"); d.className = "tdot"; d.innerHTML = "<i></i>";
-		d.addEventListener("click", function () { go(n); });
-		bar.appendChild(d);
+		es.forEach(function (e) { e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); });
+		bar.classList.toggle("on", seen.size === 0);
 	});
-	var ctl = document.createElement("button");
-	ctl.className = "tctl"; ctl.textContent = "❚❚"; ctl.title = "Pause / play";
-	ctl.addEventListener("click", function () { playing ? pause() : resume(); });
-	bar.appendChild(ctl);
-	var dots = [].slice.call(bar.querySelectorAll(".tdot"));
-
-	function paintDots() {
-		dots.forEach(function (d, n) {
-			d.classList.toggle("done", n < i);
-			d.classList.remove("live");
-			if (n === i && playing) { void d.offsetWidth; d.classList.add("live"); }
-			if (n === i && !playing) d.classList.add("done");
-		});
-	}
-	function go(n) {
-		i = (n + scenes.length) % scenes.length;
-		scenes.forEach(function (s, k) { s.classList.toggle("on", k === i); });
-		playing = true; ctl.textContent = "❚❚"; paintDots();
-		clearTimeout(timer); timer = setTimeout(function () { go(i + 1); }, DUR);
-	}
-	function pause() { playing = false; clearTimeout(timer); ctl.textContent = "▶"; paintDots(); }
-	function resume() { if (i < 0) go(0); else go(i); }
-
-	// start when it scrolls into view, pause when it leaves (saves battery)
-	var vio = new IntersectionObserver(function (es) {
-		es.forEach(function (e) {
-			if (e.isIntersecting) { if (!started) { started = true; go(0); } else if (!playing) resume(); }
-			else if (playing) pause();
-		});
-	}, { threshold: .25 });
-	vio.observe(stage);
-	var watchLink = document.querySelector('a[href="#trailer"]');
-	if (watchLink) watchLink.addEventListener("click", function () {
-		setTimeout(function () { if (!playing) go(0); }, 500);
-	});
-	// Failsafe: if IntersectionObserver never fires (odd browsers, reduced-motion
-	// setups, prerender), don't leave the trailer sitting on a blank frame.
-	setTimeout(function () { if (!started) { started = true; go(0); } }, 2500);
+	[".hero", "#pricing", ".end", "footer"].forEach(function (q) { io.observe(document.querySelector(q)); });
 })();
-
-/* Failsafe for scroll reveals — never leave the page invisible if IO misfires. */
-setTimeout(function () {
-	if (!document.querySelector(".reveal.in")) {
-		document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
-	}
-}, 2600);
 </script>
 
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
@@ -669,83 +567,31 @@ setTimeout(function () {
 	var PRICE_MONTHLY = "pri_01m89ys1pysay3qp6yp3b74w4k";   // $5 / month
 	var PRICE_YEARLY  = "pri_01m89yt2jmhwvwxr3yc2bj8xx6";   // $24 / year
 
-	if (PADDLE_ENV === "sandbox") Paddle.Environment.set("sandbox");
-	Paddle.Initialize({
-		token: PADDLE_TOKEN,
-		// Paddle does NOT add the transaction id to a successUrl redirect, so the
-		// key has to be fetched from here, where checkout.completed hands it over.
-		eventCallback: function (e) {
-			if (!e || e.name !== "checkout.completed" || !e.data || !e.data.transaction_id) return;
-			var txn = e.data.transaction_id;
-			// Keep it in the address bar: a refresh or a bookmark shows the key again.
-			history.replaceState(null, "", "/?purchase=success&_ptxn=" + encodeURIComponent(txn));
-			setTimeout(function () {
-				try { Paddle.Checkout.close(); } catch (err) {}
-				showLicenseKey(txn);
-			}, 1200);
-		}
-	});
-
-	// ── Billing toggle (Annual default) ──
+	// ── Billing toggle (yearly default) ── before Paddle, so it works if Paddle is blocked
 	var annual = true;
-	var els = {
-		knob: document.getElementById("billKnob"),
-		mo: document.getElementById("tabMonthly"),
-		yr: document.getElementById("tabAnnual"),
-		was: document.getElementById("priceWas"),
-		amt: document.getElementById("priceAmt"),
-		save: document.getElementById("priceSave"),
-		note: document.getElementById("billedNote")
-	};
-	function moveKnob() {
-		var active = annual ? els.yr : els.mo;
-		els.knob.style.width = active.offsetWidth + "px";
-		els.knob.style.transform = "translateX(" + (active.offsetLeft - 5) + "px)";
-	}
 	function render() {
-		els.mo.classList.toggle("active", !annual);
-		els.yr.classList.toggle("active", annual);
-		els.amt.style.opacity = "0";
-		setTimeout(function () {
-			if (annual) {
-				els.was.style.display = "";
-				els.amt.textContent = "$2";
-				els.save.style.display = "";
-				els.note.textContent = "Billed $24 once a year";
-			} else {
-				els.was.style.display = "none";
-				els.amt.textContent = "$5";
-				els.save.style.display = "none";
-				els.note.textContent = "Billed monthly, cancel anytime";
-			}
-			els.amt.style.opacity = "1";
-		}, 120);
-		moveKnob();
+		document.getElementById("tabAnnual").setAttribute("aria-pressed", annual);
+		document.getElementById("tabMonthly").setAttribute("aria-pressed", !annual);
+		document.getElementById("priceAmt").textContent = annual ? "$2" : "$5";
+		document.getElementById("billedNote").textContent = annual ? "$24 billed once a year" : "Billed monthly";
 	}
-	els.mo.addEventListener("click", function () { annual = false; render(); });
-	els.yr.addEventListener("click", function () { annual = true; render(); });
-	window.addEventListener("resize", moveKnob);
-	render();
-	requestAnimationFrame(moveKnob);
-	window.addEventListener("load", moveKnob);
+	document.getElementById("tabAnnual").addEventListener("click", function () { annual = true; render(); });
+	document.getElementById("tabMonthly").addEventListener("click", function () { annual = false; render(); });
 
-	// If the extension sent the user here, it appends ?email=<their login email>.
-	// Prefilling checkout with it means Pro auto-unlocks in the extension.
-	var PREFILL_EMAIL = new URLSearchParams(location.search).get("email") || "";
 	function buy(priceId) {
+		if (!CAN_BUY) { showSoon(); return; }
+		if (typeof Paddle === "undefined") { alert("The checkout couldn't load. An ad blocker may be stopping paddle.com. Allow it and refresh the page."); return; }
 		var opts = {
 			items: [{ priceId: priceId, quantity: 1 }],
 			settings: { displayMode: "overlay", theme: "dark" }
 		};
+		// Same email as the extension login means Pro unlocks there on its own.
 		if (PREFILL_EMAIL) opts.customer = { email: PREFILL_EMAIL };
+		if (PREFILL_CODE) opts.discountCode = PREFILL_CODE;
 		Paddle.Checkout.open(opts);
 	}
-	document.getElementById("buyPro").addEventListener("click", function (e) {
-		e.preventDefault();
-		buy(annual ? PRICE_YEARLY : PRICE_MONTHLY);
-	});
+	document.querySelector("[data-buy]").addEventListener("click", function () { buy(annual ? PRICE_YEARLY : PRICE_MONTHLY); });
 
-	// Paddle appends ?_ptxn=<transaction id> to the success URL.
 	var ACTIVATE_URL = "https://itch-toolkit.theadventureworld786.workers.dev/activate"; // Cloudflare Worker (D:\toolkit-backend\worker)
 	function showLicenseKey(ptxn) {
 		var modal = document.getElementById("keyModal");
@@ -758,14 +604,14 @@ setTimeout(function () {
 		// Nothing emails the key, so if this fails the transaction id is what
 		// support needs to recover it — show it rather than a dead end.
 		var fail = function () {
-			box.textContent = "Couldn't load your key yet — refresh this page in a minute.";
-			box.insertAdjacentHTML("afterend", '<p style="color:var(--dim); font-size:.78rem; margin-top:8px;">Purchase ID: ' + ptxn.replace(/[^A-Za-z0-9_]/g, "") + '</p>');
+			box.textContent = "Couldn't load your key yet. Refresh this page in a minute.";
+			box.insertAdjacentHTML("afterend", "<p>Purchase ID: " + ptxn.replace(/[^A-Za-z0-9_]/g, "") + "</p>");
 		};
 		(function poll() {
 			fetch(ACTIVATE_URL + "?ptxn=" + encodeURIComponent(ptxn))
 				.then(function (r) { return r.json(); })
 				.then(function (j) {
-					if (j.key) { box.textContent = j.key; copy.disabled = false; }
+					if (j.key) { box.textContent = j.key; copy.disabled = false; copy.focus(); }
 					else if (j.pending && tries++ < 10) { setTimeout(poll, 2000); } // webhook still settling
 					else { fail(); }
 				})
@@ -774,12 +620,28 @@ setTimeout(function () {
 	}
 	document.getElementById("keyCopy").addEventListener("click", function () {
 		var btn = this;
-		navigator.clipboard.writeText(document.getElementById("keyBox").textContent).then(function () { btn.textContent = "Copied ✓"; });
+		navigator.clipboard.writeText(document.getElementById("keyBox").textContent).then(function () { btn.textContent = "Copied"; });
 	});
-	(function () {
-		var ptxn = new URLSearchParams(location.search).get("_ptxn");
-		if (ptxn) showLicenseKey(ptxn);
-	})();
+	if (PARAMS.get("_ptxn")) showLicenseKey(PARAMS.get("_ptxn"));
+
+	if (typeof Paddle !== "undefined") {
+		if (PADDLE_ENV === "sandbox") Paddle.Environment.set("sandbox");
+		Paddle.Initialize({
+			token: PADDLE_TOKEN,
+			// Paddle does NOT add the transaction id to a successUrl redirect, so the
+			// key has to be fetched from here, where checkout.completed hands it over.
+			eventCallback: function (e) {
+				if (!e || e.name !== "checkout.completed" || !e.data || !e.data.transaction_id) return;
+				var txn = e.data.transaction_id;
+				// Keep it in the address bar: a refresh or a bookmark shows the key again.
+				history.replaceState(null, "", "/?purchase=success&_ptxn=" + encodeURIComponent(txn));
+				setTimeout(function () {
+					try { Paddle.Checkout.close(); } catch (err) {}
+					showLicenseKey(txn);
+				}, 1200);
+			}
+		});
+	}
 </script>
 </body>
 </html>
