@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Dungeon / Torchlight theme, sample project page</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap');
+/* itch.io page theme — paste into Edit → Theme → Custom CSS. Requires CSS access. */
+@keyframes itk_bgbokeh { from{background-position:0 0, 0 0, 0 0} to{background-position:0 -300px, 0 -460px, 0 0} }
+#wrapper { background-color: #0e1010; background-image: radial-gradient(90px 90px at 60px 120px, rgba(148, 97, 38, 0.25), transparent 70%), radial-gradient(60px 60px at 220px 300px, rgba(71, 100, 86, 0.22), transparent 70%), linear-gradient(#0e1010, #0e1010); background-size: 300px 300px, 460px 460px, 100% 100%; animation: itk_bgbokeh 57s linear infinite; }
+#wrapper #inner_column, #wrapper .inner_column { background: rgba(28, 32, 31, 0.97); max-width: 960px; padding: 22px 28px; border-radius: 2px; border: 3px solid #62533b; box-shadow: 10px 10px 0 #62533b; }
+#wrapper .header h1, #wrapper #profile_header h1, #wrapper #profile_header h2 { color: #e8c788; font-family: 'MedievalSharp', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; letter-spacing: 1px; }
+#wrapper .formatted_description, #wrapper .user_profile.formatted { color: #d4d1c4; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; }
+#wrapper .formatted_description a, #wrapper .user_profile.formatted a { color: #efbd68; }
+#wrapper .game_cell { background: rgba(28, 32, 31, 0.97); border-radius: 2px; padding: 8px; border: 1px solid rgba(239, 189, 104, 0.35); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+#wrapper .game_cell:hover { transform: translateY(-4px); border-color: #efbd68; }
+#wrapper .game_cell .game_title, #wrapper .game_cell .game_title a, #wrapper .game_cell .title { color: #e8c788; font-family: Georgia, 'Times New Roman', serif; }
+#wrapper .game_cell .game_text, #wrapper .game_cell .game_genre { color: #d4d1c4; }
+#wrapper .game_cell .game_author, #wrapper .game_cell .game_author a { color: #efbd68; }
+#wrapper .footer, #wrapper .footer a { color: rgba(212, 209, 196, 0.65); }
+#wrapper .buy_btn, #wrapper a.button, #wrapper .download_btn { background: #d1a052; color: #19140c; border: none; border-radius: 0; padding: 11px 24px; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-align: center; text-decoration: none; box-sizing: border-box; vertical-align: middle; transition: transform .18s ease, box-shadow .2s ease, filter .2s ease; position: relative; overflow: hidden; }
+#wrapper .buy_btn:hover, #wrapper a.button:hover, #wrapper .download_btn:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(209, 160, 82, 0.5); }
+#wrapper *, #wrapper a:hover { cursor: url("cursor-dungeon.png"), auto; }
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { background: #0e1010; }
+::-webkit-scrollbar-thumb { background: #efbd68; border: 2px solid #0e1010; }
+::-webkit-scrollbar-thumb:hover { background: #e8c788; }
+@supports not selector(::-webkit-scrollbar) {
+html { scrollbar-color: #efbd68 #0e1010; scrollbar-width: auto; }
+}
+#wrapper .custom-features{background:#1c201f;padding:16px 20px;margin:18px 0;color:#d4d1c4;border:1px solid #efbd68;border-radius:8px;}
+#wrapper .custom-features b{color:#efbd68;font-size:18px;display:block;margin-bottom:8px}
+#wrapper .custom-feat{padding:5px 0 5px 26px;position:relative}
+#wrapper .custom-feat:before{content:"✓";position:absolute;left:0;color:#efbd68;font-weight:bold}
+#wrapper .custom-sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:0 0 24px}
+#wrapper .custom-sb-cell{padding:16px 10px;text-align:center;background:linear-gradient(180deg,#1c201f,rgba(28, 32, 31, 0.55));color:#d4d1c4;border:1px solid #efbd68;border-radius:12px;transition:transform .16s ease,border-color .16s ease}
+#wrapper .custom-sb-cell:hover{transform:translateY(-3px);border-color:#efbd68}
+#wrapper .custom-sb-num{display:block;font-size:26px;font-weight:900;line-height:1.1;color:#e8c788}
+#wrapper .custom-sb-lab{display:block;margin-top:4px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#d4d1c4}
+#wrapper .custom-sb-hi .custom-sb-num{color:#efbd68}
+#wrapper .custom-tags{margin:14px 0}
+#wrapper .custom-tag{display:inline-block;background:#1c201f;color:#d4d1c4;padding:5px 14px;margin:4px 4px 0 0;font-size:13px;border:1px solid #efbd68;border-radius:999px;}
+#wrapper .custom-tag:before{content:"#";color:#efbd68;font-weight:bold;margin-right:2px}
+#wrapper details.custom-faq{margin:0 0 10px;background:#1c201f;color:#d4d1c4;overflow:hidden;border:1px solid #efbd68;border-radius:10px;}
+#wrapper summary.custom-faq-q{padding:14px 18px;cursor:pointer;font-weight:700;color:#e8c788;list-style:none;transition:background .16s ease}
+#wrapper summary.custom-faq-q:hover{background:rgba(239, 189, 104, 0.12)}
+#wrapper summary.custom-faq-q::-webkit-details-marker{display:none}
+#wrapper summary.custom-faq-q::before{content:"\25B8";display:inline-block;margin-right:10px;color:#efbd68;transition:transform .18s ease}
+#wrapper details.custom-faq[open] summary.custom-faq-q::before{transform:rotate(90deg)}
+#wrapper .custom-faq-a{display:block;margin:0;padding:0 18px 16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="wrapper"><div id="inner_column" class="inner_column"><div class="header"><h1>Harbor Town 16x16</h1></div><div class="columns"><div class="left_col column"><div class="formatted_description"><p>A cosy seaside tileset for top-down games. Build docks, markets and crooked little houses, then <a>read the setup guide</a> to drop it into your engine.</p><div class="custom-features"><b>What&#39;s inside</b><div class="custom-feat">420 tiles in PNG and Aseprite</div><div class="custom-feat">18 animated water tiles and 6 boats</div><div class="custom-feat">Day and night palettes</div><div class="custom-feat">Free updates</div></div>
+
+<div class="custom-sb"><div class="custom-sb-cell"><b class="custom-sb-num">420</b><span class="custom-sb-lab">tiles</span></div><div class="custom-sb-cell"><b class="custom-sb-num">18</b><span class="custom-sb-lab">animations</span></div><div class="custom-sb-cell custom-sb-hi"><b class="custom-sb-num">2</b><span class="custom-sb-lab">palettes</span></div></div><p>Questions people ask before they download:</p><details class="custom-faq"><summary class="custom-faq-q">Can I use it in a paid game?</summary><p class="custom-faq-a"><span>Yes, with no royalties. Credit is nice but not needed.</span></p></details>
+<details class="custom-faq"><summary class="custom-faq-q">Does it work in Godot and Unity?</summary><p class="custom-faq-a"><span>Yes. Slice it at 16 by 16 and you&#39;re set.</span></p></details>
+<details class="custom-faq"><summary class="custom-faq-q">Will there be more buildings?</summary><p class="custom-faq-a"><span>A lighthouse and a fish market are next.</span></p></details>
+
+<div class="custom-tags"><span class="custom-tag">16x16</span><span class="custom-tag">tileset</span><span class="custom-tag">seaside</span><span class="custom-tag">top-down</span></div></div><div class="buy_row"><a class="buy_btn">Download</a></div></div><div class="right_col column"><img class="screenshot" src="s0.png" alt=""><img class="screenshot" src="s1.png" alt=""><img class="screenshot" src="s4.png" alt=""></div></div><div class="footer"><a>itch.io</a> · Report</div></div></div>
+</body>
+</html>

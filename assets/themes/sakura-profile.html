@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Sakura theme, sample profile page</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+/* itch.io page theme — paste into Edit → Theme → Custom CSS. Requires CSS access. */
+@keyframes itk_bgbokeh { from{background-position:0 0, 0 0, 0 0} to{background-position:0 -300px, 0 -460px, 0 0} }
+#wrapper { background-color: #fdeef4; background-image: radial-gradient(90px 90px at 60px 120px, rgba(247, 184, 208, 0.25), transparent 70%), radial-gradient(60px 60px at 220px 300px, rgba(255, 217, 232, 0.22), transparent 70%), linear-gradient(#fdeef4, #fdeef4); background-size: 300px 300px, 460px 460px, 100% 100%; animation: itk_bgbokeh 27s linear infinite; }
+#wrapper #inner_column, #wrapper .inner_column { background: #ffffff; max-width: 960px; padding: 22px 28px; border-radius: 16px; box-shadow: 0 10px 34px rgba(0,0,0,0.45); }
+#wrapper .header h1, #wrapper #profile_header h1, #wrapper #profile_header h2 { color: #b04a75; font-family: 'Patrick Hand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+#wrapper .formatted_description, #wrapper .user_profile.formatted { color: #5d4351; font-family: 'Patrick Hand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 17px; }
+#wrapper .formatted_description a, #wrapper .user_profile.formatted a { color: #e0568f; }
+#wrapper .game_cell { background: #ffffff; border-radius: 16px; padding: 8px; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+#wrapper .game_cell .game_thumb, #wrapper .game_cell .thumb_link { overflow: hidden; display: block; border-radius: 16px; }
+#wrapper .game_cell .game_thumb img, #wrapper .game_cell .game_cell > a img, #wrapper .game_cell img.game_thumb { transition: transform .35s ease, filter .35s ease; display: block; width: 100%; height: auto; transform-origin: center center; }
+#wrapper .game_cell:hover .game_thumb img, #wrapper .game_cell:hover .game_cell > a img, #wrapper .game_cell:hover img.game_thumb { transform: scale(1.14); }
+#wrapper .game_cell .game_title, #wrapper .game_cell .game_title a, #wrapper .game_cell .title { color: #b04a75; font-family: 'Patrick Hand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+#wrapper .game_cell .game_text, #wrapper .game_cell .game_genre { color: #5d4351; }
+#wrapper .game_cell .game_author, #wrapper .game_cell .game_author a { color: #e0568f; }
+#wrapper .footer, #wrapper .footer a { color: rgba(93, 67, 81, 0.65); }
+#wrapper .buy_btn, #wrapper a.button, #wrapper .download_btn { background: #e0568f; color: #ffffff; border: none; border-radius: 999px; padding: 11px 24px; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-align: center; text-decoration: none; box-sizing: border-box; vertical-align: middle; transition: transform .18s ease, box-shadow .2s ease, filter .2s ease; position: relative; overflow: hidden; }
+#wrapper .buy_btn:hover, #wrapper a.button:hover, #wrapper .download_btn:hover { transform: scale(1.06); }
+#wrapper *, #wrapper a:hover { cursor: url("cursor-sakura.png"), auto; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #fdeef4; }
+::-webkit-scrollbar-thumb { background: #e0568f; border: 2px solid #fdeef4; border-radius: 12px; }
+::-webkit-scrollbar-thumb:hover { background: #b04a75; }
+@supports not selector(::-webkit-scrollbar) {
+html { scrollbar-color: #e0568f #fdeef4; scrollbar-width: auto; }
+}
+#wrapper .custom-sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 24px}
+#wrapper .custom-sb-cell{padding:16px 10px;text-align:center;background:linear-gradient(180deg,#ffffff,rgba(255, 255, 255, 0.55));color:#5d4351;border:1px solid #e0568f;border-radius:12px;transition:transform .16s ease,border-color .16s ease}
+#wrapper .custom-sb-cell:hover{transform:translateY(-3px);border-color:#e0568f}
+#wrapper .custom-sb-num{display:block;font-size:26px;font-weight:900;line-height:1.1;color:#b04a75}
+#wrapper .custom-sb-lab{display:block;margin-top:4px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#5d4351}
+#wrapper .custom-sb-hi .custom-sb-num{color:#e0568f}
+#wrapper .custom-lr{margin:0 0 24px;text-align:center}
+#wrapper a.custom-lr-a{display:inline-flex;align-items:center;justify-content:center;line-height:1;box-sizing:border-box;margin:4px;padding:11px 18px;background:#ffffff;color:#5d4351!important;font-weight:700;font-size:14px;text-decoration:none;border:1px solid #e0568f;border-radius:10px;transition:border-color .16s ease,color .16s ease,transform .16s ease}
+#wrapper a.custom-lr-a:hover{border-color:#e0568f;color:#e0568f!important;transform:translateY(-2px)}
+</style>
+</head>
+<body>
+<div id="wrapper"><div class="inner_column"><div id="profile_header"><h1>Pip Harrow</h1><h2>Small pixel worlds</h2></div><div class="user_profile formatted"><p>I draw tilesets and make tiny games about quiet places. <a>Follow me</a> for new packs.</p><div class="custom-sb"><div class="custom-sb-cell"><b class="custom-sb-num">6</b><span class="custom-sb-lab">releases</span></div><div class="custom-sb-cell"><b class="custom-sb-num">1,900</b><span class="custom-sb-lab">tiles drawn</span></div><div class="custom-sb-cell custom-sb-hi"><b class="custom-sb-num">3</b><span class="custom-sb-lab">tiny games</span></div></div>
+
+<p class="custom-lr"><a class="custom-lr-a"><span>All packs</span></a><a class="custom-lr-a"><span>Devlog</span></a><a class="custom-lr-a"><span>Commissions</span></a></p></div><div class="pv_grid"><div class="game_cell"><div class="game_thumb"><a class="thumb_link game_link"><img src="s0.png" alt=""></a></div><div class="game_cell_data"><div class="game_title"><a class="title game_link">Harbor Town 16x16</a></div><div class="game_author"><a>Pip Harrow</a></div></div></div><div class="game_cell"><div class="game_thumb"><a class="thumb_link game_link"><img src="s1.png" alt=""></a></div><div class="game_cell_data"><div class="game_title"><a class="title game_link">Mosswood Tileset</a></div><div class="game_author"><a>Pip Harrow</a></div></div></div><div class="game_cell"><div class="game_thumb"><a class="thumb_link game_link"><img src="s2.png" alt=""></a></div><div class="game_cell_data"><div class="game_title"><a class="title game_link">Pocket Dungeon Kit</a></div><div class="game_author"><a>Pip Harrow</a></div></div></div><div class="game_cell"><div class="game_thumb"><a class="thumb_link game_link"><img src="s3.png" alt=""></a></div><div class="game_cell_data"><div class="game_title"><a class="title game_link">Neon Alley Sprites</a></div><div class="game_author"><a>Pip Harrow</a></div></div></div><div class="game_cell"><div class="game_thumb"><a class="thumb_link game_link"><img src="s4.png" alt=""></a></div><div class="game_cell_data"><div class="game_title"><a class="title game_link">Crop Season</a></div><div class="game_author"><a>Pip Harrow</a></div></div></div><div class="game_cell"><div class="game_thumb"><a class="thumb_link game_link"><img src="s5.png" alt=""></a></div><div class="game_cell_data"><div class="game_title"><a class="title game_link">Late Night Orbit</a></div><div class="game_author"><a>Pip Harrow</a></div></div></div></div><div class="user_profile formatted"><details class="custom-faq"><summary class="custom-faq-q">Do you take requests?</summary><p class="custom-faq-a"><span>Sometimes. Leave a comment on the pack it would fit.</span></p></details>
+<details class="custom-faq"><summary class="custom-faq-q">Which tools do you use?</summary><p class="custom-faq-a"><span>Aseprite for the art and Tiled for the maps.</span></p></details></div><div class="footer"><a>itch.io</a> · Community</div></div></div>
+</body>
+</html>

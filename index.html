@@ -117,9 +117,10 @@
 		.themes { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; margin-top: 38px; align-items: start; }
 		.themes .tags { flex-direction: column; }
 		.themes .tags button { text-align: left; }
-		.stage { position: relative; aspect-ratio: 1520 / 916; }
-		.stage img { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
-		.stage img.on { opacity: 1; }
+		.stagebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-bottom: 14px; }
+		.themes .stagebar .tags { flex-direction: row; }
+		.stage { position: relative; height: 640px; }
+		.stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 		/* ── everything else ── */
 		.rest { columns: 2; column-gap: 60px; margin-top: 38px; }
@@ -217,6 +218,7 @@
 			.trio, .trio figure:first-child { grid-template-columns: minmax(0, 1fr); }
 			.themes { grid-template-columns: minmax(0, 1fr); }
 			.themes .tags { flex-direction: row; }
+			.stage { height: 560px; }
 			nav .txt { display: none; }
 		}
 		@media (max-width: 560px) {
@@ -355,17 +357,30 @@
 		<p class="copy">37 themes and 34 ready-made page blocks. Pick one, adjust it with a live preview, then paste it into itch. No CSS knowledge needed, though itch does have to switch on custom CSS for your account, which is free to ask for.</p>
 	</div>
 	<div class="themes">
-		<div class="tags" id="themeTags" role="group" aria-label="Preview a theme">
+		<div class="tags" id="themeTags" role="group" aria-label="Pick a theme">
 			<button type="button" data-t="neon" aria-pressed="true">Neon Arcade</button>
 			<button type="button" data-t="cozy" aria-pressed="false">Cozy</button>
 			<button type="button" data-t="hellfire" aria-pressed="false">Hellfire</button>
 			<button type="button" data-t="sakura" aria-pressed="false">Sakura</button>
+			<button type="button" data-t="crt" aria-pressed="false">Retro CRT</button>
+			<button type="button" data-t="vaporwave" aria-pressed="false">Vaporwave</button>
+			<button type="button" data-t="ocean" aria-pressed="false">Deep Ocean</button>
+			<button type="button" data-t="dungeon" aria-pressed="false">Dungeon</button>
+			<button type="button" data-t="cyberpunk" aria-pressed="false">Cyberpunk</button>
+			<button type="button" data-t="frost" aria-pressed="false">Frostbound</button>
+			<button type="button" data-t="synth" aria-pressed="false">Synth Grid</button>
+			<button type="button" data-t="paper" aria-pressed="false">Paper</button>
 		</div>
-		<div class="shot stage" id="stage">
-			<img class="on" data-t="neon" src="assets/shots/theme-neon.webp" width="1520" height="916" alt="A project page in the Neon Arcade theme" />
-			<img data-t="cozy" loading="lazy" src="assets/shots/theme-cozy.webp" width="1520" height="916" alt="The same page in the Cozy theme" />
-			<img data-t="hellfire" loading="lazy" src="assets/shots/theme-hellfire.webp" width="1520" height="916" alt="The same page in the Hellfire theme" />
-			<img data-t="sakura" loading="lazy" src="assets/shots/theme-sakura.webp" width="1520" height="916" alt="The same page in the Sakura theme" />
+		<div>
+			<div class="stagebar">
+				<div class="tags" id="themeKind" role="group" aria-label="Pick a page type">
+					<button type="button" data-k="project" aria-pressed="true">Project page</button>
+					<button type="button" data-k="profile" aria-pressed="false">Profile page</button>
+				</div>
+				<a id="themeOpen" href="assets/themes/neon-project.html" target="_blank" rel="noopener">Open full size</a>
+			</div>
+			<div class="shot stage" id="stage"><iframe sandbox="" loading="lazy" src="assets/themes/neon-project.html" title="Neon Arcade theme on a sample project page"></iframe></div>
+			<p class="cap">This is a working page, so scroll it, hover the cards and open a question. The cursor and scrollbar are extras you can add to any theme. The creator and packs are made up.</p>
 		</div>
 	</div>
 </div></section>
@@ -412,15 +427,24 @@
 		<p class="copy">Open any project on itch.io, yours or not, and a small panel shows its rating, AI disclosure, price and followers, the bundles it's in, and how the creator's other projects are rated. Pro adds whether it's indexed.</p>
 	</div>
 	<div>
-		<a class="shot" href="assets/shots/onpage.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/onpage.webp" width="1340" height="880" alt="The Toolkit panel on a live itch.io asset pack page: indexed, 5.0 rating, 169 followers, 109 projects rated 4.7 on average" /></a>
+		<a class="shot" href="assets/shots/onpage.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/onpage.webp" width="1340" height="880" alt="The Toolkit panel on a live itch.io asset pack page: indexed, 5.0 rating, 169 followers, 110 projects rated 4.8 on average from 93 ratings" /></a>
 		<p class="cap">On one of my own packs, live on itch.io.</p>
 	</div>
+</div></section>
+
+<section><div class="wrap split">
+	<div>
+		<p class="headmark"><span class="mark pro">Pro</span></p>
+		<h2>Find out without checking</h2>
+		<p class="copy">Pick what matters to you and Toolkit watches for it while Chrome is open, as often as every 30 minutes. You get a desktop notification when a project sells, picks up a rating, joins a bundle or <b>drops out of itch search</b>.</p>
+		<p class="copy">Turn on the weekly recap if you'd rather have one summary of your downloads, sales and ratings.</p>
+	</div>
+	<div><a class="shot" style="max-width:559px;margin-inline:auto" href="assets/shots/alerts.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/alerts.webp" width="1118" height="1297" alt="Alerts settings: check every 30 minutes, with switches for de-indexing, new downloads, new sales, new ratings, bundle changes and a weekly recap" /></a></div>
 </div></section>
 
 <section><div class="wrap">
 	<h2>And the rest of it</h2>
 	<ul class="rest">
-		<li><h3>Alerts and a weekly recap <span class="mark pro">Pro</span></h3><p>Desktop alerts for new downloads, sales, ratings and bundle changes.</p></li>
 		<li><h3>Sale and bundle results <span class="mark free">Free</span></h3><p>What each sale and bundle earned you, even after it ended.</p></li>
 		<li><h3>Watchlist <span class="mark free">3 free</span></h3><p>Follow any project's price, ratings and search status over time. Unlimited on Pro.</p></li>
 		<li><h3>Page widgets <span class="mark pro">3 free, all on Pro</span></h3><p>Banners, changelogs, spec tables and more, built so itch saves them as shown.</p></li>
@@ -636,13 +660,28 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 	new ResizeObserver(function () { if (field.clientWidth === last) return; last = field.clientWidth; clearTimeout(wait); wait = setTimeout(build, 100); }).observe(field);
 })();
 
-/* ── theme preview ── */
-document.querySelectorAll("#themeTags button").forEach(function (b) {
-	b.addEventListener("click", function () {
-		document.querySelectorAll("#themeTags button").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
-		document.querySelectorAll("#stage img").forEach(function (i) { i.classList.toggle("on", i.dataset.t === b.dataset.t); });
-	});
-});
+/* ── theme preview: each one is a real page using the CSS the extension writes ── */
+(function () {
+	var stage = document.getElementById("stage"), open = document.getElementById("themeOpen"), theme = "neon", kind = "project";
+	function show() {
+		var url = "assets/themes/" + theme + "-" + kind + ".html", f = document.createElement("iframe");
+		var name = document.querySelector('#themeTags [data-t="' + theme + '"]').textContent;
+		f.setAttribute("sandbox", ""); f.title = name + " theme on a sample " + kind + " page"; f.src = url; f.style.opacity = 0;
+		f.addEventListener("load", function () { if (f !== stage.lastElementChild) return; f.style.opacity = 1; while (stage.firstElementChild !== f) stage.firstElementChild.remove(); });
+		while (stage.children.length > 1) stage.lastElementChild.remove();
+		stage.appendChild(f); open.href = url;
+	}
+	function group(id, pick) {
+		var all = document.querySelectorAll("#" + id + " button");
+		all.forEach(function (b) { b.addEventListener("click", function () {
+			if (b.getAttribute("aria-pressed") === "true") return;
+			all.forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+			pick(b.dataset); show();
+		}); });
+	}
+	group("themeTags", function (d) { theme = d.t; });
+	group("themeKind", function (d) { kind = d.k; });
+})();
 
 /* ── buy bar: after the hero, but not on top of the pricing or the end ── */
 (function () {

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Neon Arcade theme, sample project page</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+/* itch.io page theme — paste into Edit → Theme → Custom CSS. Requires CSS access. */
+#wrapper { background: #07030f; }
+#wrapper #inner_column, #wrapper .inner_column { background: rgba(18, 10, 36, 0.92); max-width: 960px; padding: 22px 28px; border-radius: 4px; box-shadow: 0 10px 34px rgba(0,0,0,0.45); }
+#wrapper .header h1, #wrapper #profile_header h1, #wrapper #profile_header h2 { font-family: 'Press Start 2P', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; letter-spacing: 2px; background: linear-gradient(to right, #00ffd1, #ff00aa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+#wrapper .formatted_description, #wrapper .user_profile.formatted { color: #d6d0ff; font-family: ui-monospace, 'Courier New', monospace; font-size: 15px; }
+#wrapper .formatted_description a, #wrapper .user_profile.formatted a { color: #ff00aa; }
+#wrapper a { transition: color .2s ease, text-shadow .2s ease; }
+#wrapper a:hover { color: #00ffd1; text-shadow: 0 0 8px #ff00aa; }
+#wrapper .game_cell { background: rgba(18, 10, 36, 0.92); border-radius: 4px; padding: 8px; border: 1px solid rgba(255, 0, 170, 0.35); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+#wrapper .game_cell:hover { box-shadow: 0 0 18px rgba(255, 0, 170, 0.5); border-color: #ff00aa; }
+#wrapper .game_cell .game_title, #wrapper .game_cell .game_title a, #wrapper .game_cell .title { color: #00ffd1; font-family: ui-monospace, 'Courier New', monospace; }
+#wrapper .game_cell .game_text, #wrapper .game_cell .game_genre { color: #d6d0ff; }
+#wrapper .game_cell .game_author, #wrapper .game_cell .game_author a { color: #ff00aa; }
+#wrapper .footer, #wrapper .footer a { color: rgba(214, 208, 255, 0.65); }
+#wrapper .header h1, #wrapper #profile_header h1, #wrapper #profile_header h2 { text-shadow: 0 0 10px #ff00aa, 0 0 20px #ff00aa; }
+#wrapper .buy_btn, #wrapper a.button, #wrapper .download_btn { background: #ff00aa; color: #ffffff; border: none; border-radius: 0; padding: 11px 24px; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-align: center; text-decoration: none; box-sizing: border-box; vertical-align: middle; transition: transform .18s ease, box-shadow .2s ease, filter .2s ease; position: relative; overflow: hidden; }
+@keyframes itk_btnshine { from{left:-60%} to{left:140%} }
+#wrapper .buy_btn::before, #wrapper a.button::before, #wrapper .download_btn::before { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; z-index: 1; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.5), transparent); transform: skewX(-18deg); }
+#wrapper .buy_btn:hover::before, #wrapper a.button:hover::before, #wrapper .download_btn:hover::before { animation: itk_btnshine .8s ease; }
+@keyframes itk_g0_glow{0%,100%{box-shadow:0 0 10px #ff00aa}50%{box-shadow:0 0 20px #ff00aa}}
+#wrapper .buy_btn { display: inline-block; animation: itk_g0_glow 2500ms ease-in-out infinite; }
+#wrapper *, #wrapper a:hover { cursor: url("cursor-neon.png"), auto; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #07030f; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ff00aa, #00ffd1); border: 2px solid #07030f; }
+::-webkit-scrollbar-thumb:hover { background: #00ffd1; }
+@supports not selector(::-webkit-scrollbar) {
+html { scrollbar-color: #ff00aa #07030f; scrollbar-width: auto; }
+}
+#wrapper .custom-features{background:#120a24;padding:16px 20px;margin:18px 0;color:#d6d0ff;border:1px solid #ff00aa;border-radius:8px;}
+#wrapper .custom-features b{color:#ff00aa;font-size:18px;display:block;margin-bottom:8px}
+#wrapper .custom-feat{padding:5px 0 5px 26px;position:relative}
+#wrapper .custom-feat:before{content:"✓";position:absolute;left:0;color:#ff00aa;font-weight:bold}
+#wrapper .custom-sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:0 0 24px}
+#wrapper .custom-sb-cell{padding:16px 10px;text-align:center;background:linear-gradient(180deg,#120a24,rgba(18, 10, 36, 0.55));color:#d6d0ff;border:1px solid #ff00aa;border-radius:12px;transition:transform .16s ease,border-color .16s ease}
+#wrapper .custom-sb-cell:hover{transform:translateY(-3px);border-color:#ff00aa}
+#wrapper .custom-sb-num{display:block;font-size:26px;font-weight:900;line-height:1.1;color:#00ffd1}
+#wrapper .custom-sb-lab{display:block;margin-top:4px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#d6d0ff}
+#wrapper .custom-sb-hi .custom-sb-num{color:#ff00aa}
+#wrapper .custom-tags{margin:14px 0}
+#wrapper .custom-tag{display:inline-block;background:#120a24;color:#d6d0ff;padding:5px 14px;margin:4px 4px 0 0;font-size:13px;border:1px solid #ff00aa;border-radius:999px;}
+#wrapper .custom-tag:before{content:"#";color:#ff00aa;font-weight:bold;margin-right:2px}
+#wrapper details.custom-faq{margin:0 0 10px;background:#120a24;color:#d6d0ff;overflow:hidden;border:1px solid #ff00aa;border-radius:10px;}
+#wrapper summary.custom-faq-q{padding:14px 18px;cursor:pointer;font-weight:700;color:#00ffd1;list-style:none;transition:background .16s ease}
+#wrapper summary.custom-faq-q:hover{background:rgba(255, 0, 170, 0.12)}
+#wrapper summary.custom-faq-q::-webkit-details-marker{display:none}
+#wrapper summary.custom-faq-q::before{content:"\25B8";display:inline-block;margin-right:10px;color:#ff00aa;transition:transform .18s ease}
+#wrapper details.custom-faq[open] summary.custom-faq-q::before{transform:rotate(90deg)}
+#wrapper .custom-faq-a{display:block;margin:0;padding:0 18px 16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="wrapper"><div id="inner_column" class="inner_column"><div class="header"><h1>Harbor Town 16x16</h1></div><div class="columns"><div class="left_col column"><div class="formatted_description"><p>A cosy seaside tileset for top-down games. Build docks, markets and crooked little houses, then <a>read the setup guide</a> to drop it into your engine.</p><div class="custom-features"><b>What&#39;s inside</b><div class="custom-feat">420 tiles in PNG and Aseprite</div><div class="custom-feat">18 animated water tiles and 6 boats</div><div class="custom-feat">Day and night palettes</div><div class="custom-feat">Free updates</div></div>
+
+<div class="custom-sb"><div class="custom-sb-cell"><b class="custom-sb-num">420</b><span class="custom-sb-lab">tiles</span></div><div class="custom-sb-cell"><b class="custom-sb-num">18</b><span class="custom-sb-lab">animations</span></div><div class="custom-sb-cell custom-sb-hi"><b class="custom-sb-num">2</b><span class="custom-sb-lab">palettes</span></div></div><p>Questions people ask before they download:</p><details class="custom-faq"><summary class="custom-faq-q">Can I use it in a paid game?</summary><p class="custom-faq-a"><span>Yes, with no royalties. Credit is nice but not needed.</span></p></details>
+<details class="custom-faq"><summary class="custom-faq-q">Does it work in Godot and Unity?</summary><p class="custom-faq-a"><span>Yes. Slice it at 16 by 16 and you&#39;re set.</span></p></details>
+<details class="custom-faq"><summary class="custom-faq-q">Will there be more buildings?</summary><p class="custom-faq-a"><span>A lighthouse and a fish market are next.</span></p></details>
+
+<div class="custom-tags"><span class="custom-tag">16x16</span><span class="custom-tag">tileset</span><span class="custom-tag">seaside</span><span class="custom-tag">top-down</span></div></div><div class="buy_row"><a class="buy_btn">Download</a></div></div><div class="right_col column"><img class="screenshot" src="s0.png" alt=""><img class="screenshot" src="s1.png" alt=""><img class="screenshot" src="s4.png" alt=""></div></div><div class="footer"><a>itch.io</a> · Report</div></div></div>
+</body>
+</html>
