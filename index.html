@@ -13,11 +13,11 @@
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Itch Toolkit: see what itch.io doesn't show you</title>
-	<meta name="description" content="A Chrome extension for itch.io creators. Find out why a project gets no views: whether it's indexed, how crowded its tags are, which countries buy from you, and who's waiting on a reply. Free to start, Pro from $2/month." />
+	<meta name="description" content="A Chrome extension for itch.io game developers and asset creators. Find out why a project gets no views: whether it's indexed, how crowded its tags are, which countries buy from you, and who's waiting on a reply. Free to start, Pro from $2/month." />
 	<link rel="canonical" href="https://toolkit.rehandev.xyz/" />
 	<link rel="icon" href="assets/icon128.png" type="image/png" />
-	<meta property="og:title" content="One of these 60,018 squares is your project" />
-	<meta property="og:description" content="Itch Toolkit shows itch.io creators which tags are too crowded, which projects dropped out of search, and who's buying. Free to start." />
+	<meta property="og:title" content="One of these squares is your game" />
+	<meta property="og:description" content="Itch Toolkit shows game developers and asset creators on itch.io which tags are too crowded, which projects dropped out of search, and who's buying. Free to start." />
 	<meta property="og:image" content="https://toolkit.rehandev.xyz/assets/og.png" />
 	<meta property="og:url" content="https://toolkit.rehandev.xyz/" />
 	<meta name="twitter:card" content="summary_large_image" />
@@ -92,6 +92,11 @@
 		.tags button { min-height: 42px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--raised); color: var(--muted); font-weight: 500; cursor: pointer; }
 		.tags button:hover { color: var(--text); border-color: #434957; }
 		.tags button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: var(--on-amber); font-weight: 600; }
+		.picks { display: grid; gap: 12px; justify-items: end; }
+		.kind { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 4px; background: var(--raised); }
+		.kind button { min-height: 38px; padding: 6px 16px; border: 0; border-radius: 5px; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
+		.kind button:hover { color: var(--text); }
+		.kind button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 		.field { position: relative; padding-inline: 22px; }
 		.field canvas { display: block; width: 100%; }
 		.you { position: absolute; transform: translate(-50%, -100%); padding: 5px 9px; border-radius: 5px; background: var(--amber); color: var(--on-amber); font-size: .88rem; font-weight: 700; line-height: 1; white-space: nowrap; pointer-events: none; }
@@ -127,6 +132,28 @@
 		.rest li { list-style: none; break-inside: avoid; padding: 17px 0; border-top: 1px solid var(--line); }
 		.rest h3 { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 		.rest p { color: var(--muted); margin-top: 4px; max-width: 52ch; }
+
+		/* ── buyer globe ── */
+		.buyers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+		.panel { background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 22px; min-width: 0; }
+		.panel-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+		.panel select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 7px; min-height: 40px; padding: 6px 10px; font: inherit; font-size: .94rem; }
+		#globe { display: block; width: min(100%, 470px); aspect-ratio: 1; margin: 10px auto 0; cursor: grab; touch-action: pan-y; border-radius: 50%; }
+		#globe.held { cursor: grabbing; }
+		.globe-note { color: var(--muted); text-align: center; font-size: .96rem; min-height: 1.6em; margin-top: 8px; }
+		.table-wrap { max-height: 520px; overflow-y: auto; margin-top: 12px; scrollbar-color: #434957 transparent; scrollbar-width: thin; }
+		.panel table { width: 100%; border-collapse: collapse; font-size: .96rem; font-variant-numeric: tabular-nums; }
+		.panel th { position: sticky; top: 0; background: var(--raised); color: var(--quiet); font-weight: 600; font-size: .86rem; text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+		.panel td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+		.panel th:first-child, .panel td:first-child { text-align: left; padding-left: 12px; }
+		.panel tbody tr { cursor: pointer; }
+		.panel tbody tr.on { background: rgba(242, 183, 5, .12); }
+		.panel td i { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: var(--amber); }
+
+		/* ── games and assets ── */
+		.both { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 60px; margin-top: 34px; }
+		.both > div { border-top: 2px solid var(--amber); padding-top: 18px; }
+		.both p { color: var(--muted); margin-top: 8px; max-width: 52ch; }
 
 		/* ── indexing ── */
 		.states { margin-top: 14px; border-top: 1px solid var(--line); }
@@ -213,12 +240,15 @@
 			.hero-top, .split, .split.flip, .head, .faq, .price-grid { grid-template-columns: minmax(0, 1fr); }
 			.split.flip > :first-child { order: 0; }
 			.head .copy { margin-top: 6px; }
+			.picks { justify-items: start; }
 			.buy { position: static; }
 			.rest, .why ul { columns: 1; }
 			.trio, .trio figure:first-child { grid-template-columns: minmax(0, 1fr); }
 			.themes { grid-template-columns: minmax(0, 1fr); }
 			.themes .tags { flex-direction: row; }
 			.stage { height: 560px; }
+			.both, .buyers { grid-template-columns: minmax(0, 1fr); }
+			.table-wrap { max-height: 380px; }
 			nav .txt { display: none; }
 		}
 		@media (max-width: 560px) {
@@ -230,6 +260,10 @@
 			.bar .line { display: none; }
 			.bar p span { display: none; }
 			.buy { padding: 22px 18px; }
+			.panel { padding: 16px 12px; }
+			.panel table { font-size: .88rem; }
+			.panel th, .panel td { padding-inline: 5px; }
+			.panel th { font-size: .78rem; }
 		}
 		@media (prefers-reduced-motion: reduce) {
 			html { scroll-behavior: auto; }
@@ -252,7 +286,7 @@
 	<div class="wrap hero-top">
 		<h1>One of these squares is you.</h1>
 		<div class="hero-copy">
-			<p>Every square is a real asset pack tagged <b>pixel-art</b> on itch.io. When you pick a tag, itch doesn't tell you how many people picked it first. <b>Itch Toolkit does</b>, along with a lot of other things you'd want to know.</p>
+			<p>Every square is a real <span id="heroKind">game</span> tagged <b id="heroTag">horror</b> on itch.io. When you pick a tag, itch doesn't tell you how many people picked it first. <b>Itch Toolkit does</b>, along with a lot more that helps your game or asset pack get found.</p>
 			<div class="cta">
 				<a class="btn solid js-install" href="#pricing">Add to Chrome, it's free</a>
 				<a class="btn line" href="#inside">See what it shows you</a>
@@ -264,21 +298,40 @@
 	<div class="crowd">
 		<div class="wrap crowd-bar">
 			<div>
-				<div class="count" id="count">60,018</div>
-				<p class="count-note" id="countNote" aria-live="polite">asset packs tagged pixel-art. That's 1,668 pages of results.</p>
+				<div class="count" id="count">118,966</div>
+				<p class="count-note" id="countNote" aria-live="polite">games tagged horror. That's 3,305 pages of results.</p>
 			</div>
-			<div class="tags" id="crowdTags" role="group" aria-label="Pick a tag to compare"></div>
+			<div class="picks">
+				<div class="kind" id="crowdKind" role="group" aria-label="Show games or asset packs">
+					<button type="button" data-k="games" aria-pressed="true">Games</button><button type="button" data-k="assets" aria-pressed="false">Asset packs</button>
+				</div>
+				<div class="tags" id="crowdTags" role="group" aria-label="Pick a tag to compare"></div>
+			</div>
 		</div>
 		<div class="field" id="field">
-			<canvas id="crowd" role="img" aria-label="A field of squares, one for every asset pack that uses the selected tag"></canvas>
+			<canvas id="crowd" role="img" aria-label="A field of squares, one for every game or asset pack that uses the selected tag"></canvas>
 			<div class="you" id="you" hidden>you</div>
 			<div class="empty" id="empty"><strong id="emptyBig"></strong><span id="emptySmall"></span></div>
 		</div>
-		<div class="wrap"><p class="cap">Counted on itch.io's game assets pages, 22 December 2026. itch lists 36 projects per page.</p></div>
+		<div class="wrap"><p class="cap">Counted on itch.io's games and game assets pages, 22 December 2026. itch lists 36 projects per page.</p></div>
 	</div>
 </header>
 
 <main id="inside">
+
+<section><div class="wrap">
+	<h2>For games and for asset packs</h2>
+	<div class="both">
+		<div>
+			<h3>If you make games</h3>
+			<p>Know straight away if your game drops out of search. Catch crash reports and unanswered comments. See how many visitors turn into downloads, plays and sales, and give the page a look that matches the game.</p>
+		</div>
+		<div>
+			<h3>If you make asset packs</h3>
+			<p>Find tags where a pack can reach page one. See what each bundle really earned after your share. Track dozens of projects in one table, and make animated previews without leaving Chrome.</p>
+		</div>
+	</div>
+</div></section>
 
 <section id="indexing"><div class="wrap">
 	<div class="head">
@@ -295,7 +348,7 @@
 			</dl>
 			<p class="copy">It keeps checking, and can alert you on your desktop if a project drops out. Only itch can put it back, but at least you'll know to ask.</p>
 		</div>
-		<div><a class="shot" href="assets/shots/index.webp" target="_blank" rel="noopener"><img src="assets/shots/index.webp" width="1624" height="828" alt="Project table where Harbor Town 16x16 is marked Removed while the others are Indexed" /></a></div>
+		<div><a class="shot" href="assets/shots/index.webp" target="_blank" rel="noopener"><img src="assets/shots/index.webp" width="1624" height="828" alt="Project table with games and asset packs, where The Last Lighthouse is marked Removed while the others are Indexed" /></a></div>
 	</div>
 	<div class="why">
 		<h3>Why itch.io leaves projects out</h3>
@@ -315,7 +368,7 @@
 	<div>
 		<p class="headmark"><span class="mark pro">Pro</span></p>
 		<h2>Find out where you're buried</h2>
-		<p class="copy">Being indexed isn't enough if you're on page 900. Tag check-up looks up your project on every tag it uses. This turret pack is lost among 60,018 on <b>pixel-art</b>, and fourth on <b>turret</b>.</p>
+		<p class="copy">Being indexed isn't enough if you're on page 900. Tag check-up looks up your project on every tag it uses. This turret pack is lost among 60,018 on <b>pixel-art</b>, and fourth on <b>turret</b>. Games work the same way: 118,966 are tagged <b>horror</b>, but only 178 are tagged <b>lighthouse</b>.</p>
 		<p class="copy">It shows which tags brought visitors, which ones are wasting one of your slots, and gives you a better list to paste in.</p>
 	</div>
 	<div><a class="shot" href="assets/shots/tags.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/tags.webp" width="1600" height="1340" alt="Tag check-up: turret is on page 1 at number 4, while pixel-art, 2d, top-down and sprites are buried" /></a></div>
@@ -347,8 +400,23 @@
 		<div><p class="headmark"><span class="mark pro">Pro</span></p><h2>See who's actually buying</h2></div>
 		<p class="copy">Every country that has bought from you, on one spinning globe. Bundle sales are included, and if you split a bundle with other creators you see <b>your share</b>, not the full price. You also see which days people tend to buy, so you know when to start a sale.</p>
 	</div>
-	<div class="wide"><a class="shot" href="assets/shots/payments.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/payments.webp" width="2000" height="1289" alt="Payments tab with a globe of buyer countries beside a table of sales and share per country" /></a></div>
-	<p class="cap">Free shows your payments, your share, and how each sale did. The country view is part of Pro.</p>
+	<div class="buyers">
+		<div class="panel">
+			<h3>Purchases by country</h3>
+			<canvas id="globe" tabindex="0" role="img" aria-label="Globe of buyer countries. Drag it or use the arrow keys to turn it. The table beside it has the same numbers."></canvas>
+			<p id="globeNote" class="globe-note">Drag to spin. Hover a country or a table row to find it.</p>
+		</div>
+		<div class="panel">
+			<div class="panel-top"><h3>Every country</h3>
+				<select id="globeSort" aria-label="Sort countries"><option value="sales">Most sales</option><option value="cut">Most revenue</option><option value="name">Name (A–Z)</option></select></div>
+			<div class="table-wrap" tabindex="0" role="region" aria-label="Sales by country"><table>
+				<thead><tr><th scope="col">Country</th><th scope="col">Sales</th><th scope="col">Share</th><th scope="col">Your share</th></tr></thead>
+				<tbody id="globeRows"></tbody>
+			</table></div>
+		</div>
+	</div>
+	<noscript><a class="shot" href="assets/shots/payments.webp"><img src="assets/shots/payments.webp" width="2000" height="1289" alt="Payments tab with a globe of buyer countries beside a table of sales and share per country" /></a></noscript>
+	<p class="cap">Try it: this works like the one in the extension, with made-up sales. Free shows your payments, your share, and how each sale did. The country view is part of Pro.</p>
 </div></section>
 
 <section><div class="wrap">
@@ -374,13 +442,14 @@
 		<div>
 			<div class="stagebar">
 				<div class="tags" id="themeKind" role="group" aria-label="Pick a page type">
-					<button type="button" data-k="project" aria-pressed="true">Project page</button>
+					<button type="button" data-k="game" aria-pressed="true">Game page</button>
+					<button type="button" data-k="project" aria-pressed="false">Asset pack page</button>
 					<button type="button" data-k="profile" aria-pressed="false">Profile page</button>
 				</div>
-				<a id="themeOpen" href="assets/themes/neon-project.html" target="_blank" rel="noopener">Open full size</a>
+				<a id="themeOpen" href="assets/themes/neon-game.html" target="_blank" rel="noopener">Open full size</a>
 			</div>
-			<div class="shot stage" id="stage"><iframe sandbox="" loading="lazy" src="assets/themes/neon-project.html" title="Neon Arcade theme on a sample project page"></iframe></div>
-			<p class="cap">This is a working page, so scroll it, hover the cards and open a question. The cursor and scrollbar are extras you can add to any theme. The creator and packs are made up.</p>
+			<div class="shot stage" id="stage"><iframe sandbox="" loading="lazy" src="assets/themes/neon-game.html" title="Neon Arcade theme on a sample game page"></iframe></div>
+			<p class="cap">This is a working page, so scroll it, hover the cards and open a question. The cursor and scrollbar are extras you can add to any theme. The creator, games and packs are made up.</p>
 		</div>
 	</div>
 </div></section>
@@ -409,7 +478,7 @@
 		<h2>Answer people before they give up</h2>
 		<p class="copy">Someone's download is broken on a project you haven't opened since spring. Inbox collects the unanswered comments from all your projects and puts the ones that sound like a problem first.</p>
 	</div>
-	<div><a class="shot" href="assets/shots/inbox.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/inbox.webp" width="1544" height="888" alt="Inbox with two comments flagged as looking like a problem above three ordinary ones" /></a></div>
+	<div><a class="shot" href="assets/shots/inbox.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/inbox.webp" width="1544" height="870" alt="Inbox with two comments flagged as looking like a problem above three ordinary ones" /></a></div>
 </div></section>
 
 <section><div class="wrap">
@@ -588,7 +657,12 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 /* ── the crowd: one square per real project ── */
 (function () {
 	// itch.io/game-assets/tag-<tag>, read 22 Dec 2026. Update both together.
-	var TAGS = [["pixel-art", 60018, 41237], ["tileset", 13454, 8020], ["roguelike", 2582, 1204], ["tower-defense", 624, 131], ["turret", 66, 3]];
+	// tag, how many use it, which square is "you". Read from itch.io on 22 December 2026.
+	var SETS = {
+		games: { one: "game", many: "games", tags: [["horror", 118966, 81510], ["roguelike", 34364, 20400], ["metroidvania", 7468, 4100], ["deckbuilding", 5373, 2600], ["lighthouse", 178, 3]] },
+		assets: { one: "asset pack", many: "asset packs", tags: [["pixel-art", 60018, 41237], ["tileset", 13454, 8020], ["roguelike", 2582, 1204], ["tower-defense", 624, 131], ["turret", 66, 3]] }
+	};
+	var SET = SETS.games, TAGS = SET.tags;
 	var cv = document.getElementById("crowd"), cx = cv.getContext("2d"), field = document.getElementById("field");
 	var you = document.getElementById("you"), empty = document.getElementById("empty"), count = document.getElementById("count"), note = document.getElementById("countNote");
 	var full = document.createElement("canvas"), cur = 0, shown = TAGS[0][1], cols = 1, pitch = 3, dpr = 1, raf = 0;
@@ -600,9 +674,9 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 		var w = field.clientWidth - parseFloat(getComputedStyle(field).paddingLeft) * 2;
 		if (w < 50) return;   // opened in a background tab: no size yet, the observer calls again
 		dpr = Math.min(3, window.devicePixelRatio || 1);
-		pitch = w < 700 ? 2 : 3;
+		pitch = TAGS[0][1] > 90000 ? (w < 700 ? 1.5 : 2) : (w < 700 ? 2 : 3);
 		cols = Math.floor(w / pitch);
-		var rows = Math.ceil(TAGS[0][1] / cols), s = (pitch - 1) * dpr;
+		var rows = Math.ceil(TAGS[0][1] / cols), s = Math.max(1, (pitch - (pitch < 2 ? .5 : pitch < 3 ? .7 : 1)) * dpr);
 		cv.width = full.width = Math.round(w * dpr); cv.height = full.height = Math.round(rows * pitch * dpr);
 		cv.style.height = rows * pitch + "px";
 		var f = full.getContext("2d"), tones = ["#3b404d", "#454b59", "#333845"], seed = 9;
@@ -623,9 +697,9 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 		if (rest) cx.drawImage(full, 0, Math.round(whole * rowH), Math.round(rest * rowH), rowH, 0, Math.round(whole * rowH), Math.round(rest * rowH), rowH);
 	}
 	function mark() {
-		var i = TAGS[cur][2], x = i % cols * pitch, y = Math.floor(i / cols) * pitch, k = pitch * 2.4;
-		cx.fillStyle = "#111216"; cx.fillRect((x - k) * dpr, (y - k) * dpr, (k * 2 + pitch) * dpr, (k * 2 + pitch) * dpr);
-		cx.fillStyle = "#f2b705"; cx.fillRect((x - pitch) * dpr, (y - pitch) * dpr, pitch * 3 * dpr, pitch * 3 * dpr);
+		var i = TAGS[cur][2], x = i % cols * pitch, y = Math.floor(i / cols) * pitch, b = Math.max(3, pitch), k = b * 2.4;
+		cx.fillStyle = "#111216"; cx.fillRect((x - k) * dpr, (y - k) * dpr, (k * 2 + b) * dpr, (k * 2 + b) * dpr);
+		cx.fillStyle = "#f2b705"; cx.fillRect((x - b) * dpr, (y - b) * dpr, b * 3 * dpr, b * 3 * dpr);
 		you.hidden = false;
 		you.style.left = Math.max(cv.offsetLeft + 22, cv.offsetLeft + x + pitch / 2) + "px";
 		you.style.top = cv.offsetTop + y - pitch - 8 + "px";
@@ -633,12 +707,13 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 	function pick(n) {
 		cur = n; var tag = TAGS[n][0], to = TAGS[n][1], from = shown, t0 = performance.now(), pages = Math.ceil(to / 36);
 		buttons.forEach(function (b, k) { b.setAttribute("aria-pressed", k === n); });
-		note.textContent = "asset packs tagged " + tag + ". That's " + fmt(pages) + " pages of results.";
+		document.getElementById("heroTag").textContent = tag; note.textContent = SET.many + " tagged " + tag + ". That's " + fmt(pages) + " pages of results.";
 		you.hidden = true;
-		empty.classList.toggle("on", to < 5000);
-		if (to < 5000) {
-			document.getElementById("emptyBig").textContent = to < 100 ? "That's everyone." : "Room to be seen.";
-			document.getElementById("emptySmall").textContent = to < 100 ? "All " + to + " fit on " + pages + " pages. Same itch.io, same kind of asset pack, a different tag." : "Same scale as pixel-art. " + fmt(TAGS[0][1] - to) + " fewer packs to compete with.";
+		var few = to < TAGS[0][1] / 10;
+		empty.classList.toggle("on", few);
+		if (few) {
+			document.getElementById("emptyBig").textContent = to < 200 ? "That's everyone." : "Room to be seen.";
+			document.getElementById("emptySmall").textContent = to < 200 ? "All " + to + " fit on " + pages + " pages. The same " + SET.one + " could use this tag too." : "Same scale as " + TAGS[0][0] + ". " + fmt(TAGS[0][1] - to) + " fewer " + SET.many + " to compete with.";
 		}
 		cancelAnimationFrame(raf);
 		(function step(t) {
@@ -649,24 +724,157 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 			if (p < 1) raf = requestAnimationFrame(step); else if (cols > 1) mark();
 		})(t0);
 	}
-	var buttons = TAGS.map(function (t, k) {
-		var b = document.createElement("button"); b.type = "button"; b.textContent = t[0];
-		b.setAttribute("aria-pressed", k === 0); b.addEventListener("click", function () { pick(k); });
-		document.getElementById("crowdTags").appendChild(b); return b;
+	var buttons = [], box = document.getElementById("crowdTags");
+	function list() {
+		box.textContent = "";
+		buttons = TAGS.map(function (t, k) {
+			var b = document.createElement("button"); b.type = "button"; b.textContent = t[0];
+			b.setAttribute("aria-pressed", k === 0); b.addEventListener("click", function () { pick(k); });
+			box.appendChild(b); return b;
+		});
+	}
+	var kinds = document.querySelectorAll("#crowdKind button");
+	kinds.forEach(function (b) {
+		b.addEventListener("click", function () {
+			if (SET === SETS[b.dataset.k]) return;
+			kinds.forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+			cancelAnimationFrame(raf); SET = SETS[b.dataset.k]; TAGS = SET.tags; cur = 0; shown = TAGS[0][1];
+			document.getElementById("heroKind").textContent = SET.one;
+			list(); build(); pick(0);
+		});
 	});
+	list();
 	build();
 	// Watch the element, not the window: a scrollbar appearing changes one and not the other.
 	var last = field.clientWidth, wait = 0;
 	new ResizeObserver(function () { if (field.clientWidth === last) return; last = field.clientWidth; clearTimeout(wait); wait = setTimeout(build, 100); }).observe(field);
 })();
 
+/* ── buyer globe: same map and behaviour as the extension, with example sales ── */
+(function () {
+	var cv = document.getElementById("globe"), cx = cv.getContext("2d"), note = document.getElementById("globeNote"), body = document.getElementById("globeRows"), sort = document.getElementById("globeSort");
+	var DATA = [["US", "United States", 164, 1020.73], ["DE", "Germany", 58, 397.59], ["GB", "United Kingdom", 51, 333.14], ["CA", "Canada", 38, 243.58], ["FR", "France", 33, 187.14], ["AU", "Australia", 27, 155.23], ["BR", "Brazil", 25, 166.65], ["JP", "Japan", 24, 163.03], ["PL", "Poland", 19, 120.45], ["SE", "Sweden", 17, 125.26], ["NL", "Netherlands", 16, 78.05], ["ES", "Spain", 14, 91.41], ["MX", "Mexico", 12, 77.68], ["KR", "South Korea", 11, 72.65], ["IT", "Italy", 10, 61.9], ["FI", "Finland", 8, 52.4], ["IN", "India", 8, 38.2], ["AR", "Argentina", 7, 41.3], ["NZ", "New Zealand", 6, 39.94], ["ZA", "South Africa", 5, 27.45], ["TR", "Türkiye", 5, 24.95], ["PH", "Philippines", 4, 19.96], ["ID", "Indonesia", 4, 18.9], ["CZ", "Czechia", 3, 20.97]];
+	var total = DATA.reduce(function (a, d) { return a + d[2]; }, 0), by = {}, HINT = note.textContent, RAD = Math.PI / 180;
+	DATA.forEach(function (d) { by[d[0]] = d; });
+	var world = null, paths = [], lon = -96, lat = 32, hover = null, held = null, vx = 0, turn = null, raf = 0, prev = 0, seen = false, touched = false, size = 0, dpr = 1;
+	var calm = matchMedia("(prefers-reduced-motion: reduce)").matches, tip = matchMedia("(hover: none)").matches ? "Drag to spin. Tap a table row to find it." : HINT;
+	note.textContent = HINT = tip;
+	var usd = function (n) { return n.toLocaleString("en-US", { style: "currency", currency: "USD" }); };
+	function shade(k) { return "rgb(" + [[88, 242], [70, 183], [18, 5]].map(function (c) { return Math.round(c[0] + (c[1] - c[0]) * k); }).join(",") + ")"; }
+	function project(a, b, R, C) {
+		var l = (a - lon) * RAD, p = b * RAD, t = lat * RAD, cp = Math.cos(p), x = cp * Math.sin(l), y = Math.cos(t) * Math.sin(p) - Math.sin(t) * cp * Math.cos(l), z = Math.sin(t) * Math.sin(p) + Math.cos(t) * cp * Math.cos(l);
+		if (z < 0) { var n = Math.hypot(x, y) || 1; x /= n; y /= n; }
+		return [C + R * x, C - R * y, z >= 0];
+	}
+	function paint() {
+		var w = cv.clientWidth; if (!w) return;
+		dpr = Math.min(2, window.devicePixelRatio || 1); size = w;
+		if (cv.width !== Math.round(w * dpr)) cv.width = cv.height = Math.round(w * dpr);
+		cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, w);
+		var C = w / 2, R = w * .44, g = cx.createRadialGradient(C, C, R * .92, C, C, R * 1.13);
+		g.addColorStop(0, "rgba(242,183,5,.12)"); g.addColorStop(1, "rgba(242,183,5,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(C, C, R * 1.13, 0, 7); cx.fill();
+		g = cx.createRadialGradient(C - R * .35, C - R * .4, R * .1, C, C, R); g.addColorStop(0, "#262a36"); g.addColorStop(1, "#111319");
+		cx.fillStyle = g; cx.beginPath(); cx.arc(C, C, R, 0, 7); cx.fill();
+		cx.save(); cx.beginPath(); cx.arc(C, C, R, 0, 7); cx.clip();
+		cx.strokeStyle = "rgba(255,255,255,.045)"; cx.lineWidth = 1; cx.beginPath();
+		for (var m = -180; m < 180; m += 30) for (var q = -80, on = false; q <= 80; q += 8) { var u = project(m, q, R, C); if (u[2]) { on ? cx.lineTo(u[0], u[1]) : cx.moveTo(u[0], u[1]); } on = u[2]; }
+		for (q = -60; q <= 60; q += 30) for (m = -180, on = false; m <= 180; m += 6) { u = project(m, q, R, C); if (u[2]) { on ? cx.lineTo(u[0], u[1]) : cx.moveTo(u[0], u[1]); } on = u[2]; }
+		cx.stroke(); paths = [];
+		(world || []).forEach(function (c) {
+			var path = new Path2D(), any = false;
+			c[2].forEach(function (poly) { poly.forEach(function (ring) {
+				var pts = [], vis = false;
+				for (var i = 0; i < ring.length; i += 2) { var v = project(ring[i], ring[i + 1], R, C); vis = vis || v[2]; pts.push(v); }
+				if (!vis) return; any = true;
+				pts.forEach(function (v, i) { i ? path.lineTo(v[0], v[1]) : path.moveTo(v[0], v[1]); }); path.closePath();
+			}); });
+			if (!any) return;
+			var d = by[c[0]], hot = hover === c[0];
+			cx.fillStyle = hot ? (d ? "#ffe27a" : "#4c5263") : d ? shade(.42 + .58 * Math.sqrt(d[2] / 164)) : "#2f3440"; cx.fill(path, "evenodd");
+			cx.strokeStyle = hot ? "#fff" : "rgba(17,18,22,.8)"; cx.lineWidth = hot ? 1.6 : .8; cx.stroke(path); paths.push([c[0], path]);
+		});
+		cx.restore(); cx.strokeStyle = "rgba(242,183,5,.45)"; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(C, C, R, 0, 7); cx.stroke();
+	}
+	function busy() { return turn || held || Math.abs(vx) > .002 || (seen && !touched && !calm && !hover); }
+	function wake() { if (!raf) { prev = 0; raf = requestAnimationFrame(tick); } }
+	function tick(t) {
+		var dt = prev ? Math.min(50, t - prev) : 16; prev = t; raf = 0;
+		if (turn) {
+			var k = Math.min(1, (turn.at += dt) / turn.ms), e = 1 - Math.pow(1 - k, 3); lon = turn.a + turn.d * e; lat = turn.b + (turn.c - turn.b) * e; if (k === 1) turn = null;
+		} else if (!held) {
+			if (Math.abs(vx) > .002) { lon += vx * dt; vx *= Math.pow(.996, dt); } else { vx = 0; if (seen && !touched && !calm && !hover) lon += dt * .006; }
+		}
+		paint(); if (busy()) raf = requestAnimationFrame(tick);
+	}
+	function face(code) {
+		var c = (world || []).find(function (x) { return x[0] === code; }); if (!c) return;
+		vx = 0; var d = ((c[1][0] - lon) % 360 + 540) % 360 - 180, to = Math.max(-55, Math.min(55, c[1][1]));
+		if (calm) { lon += d; lat = to; paint(); } else { turn = { a: lon, d: d, b: lat, c: to, at: 0, ms: 650 }; wake(); }
+	}
+	function light(code, fromTable) {
+		if (hover === code) return; hover = code; var d = by[code];
+		[].forEach.call(body.children, function (r) { r.classList.toggle("on", r.dataset.c === code); });
+		var name = d ? d[1] : null;
+		if (code && !d) { try { name = new Intl.DisplayNames(["en"], { type: "region" }).of(code); } catch (e) { name = code; } }
+		note.textContent = !code ? HINT : d ? name + ": " + d[2] + " sales, " + usd(d[3]) + " your share" : name + ": no sales yet";
+		if (fromTable && code) face(code); else wake(); if (!busy()) paint();
+	}
+	function rows() {
+		var by2 = { sales: function (a, b) { return b[2] - a[2]; }, cut: function (a, b) { return b[3] - a[3]; }, name: function (a, b) { return a[1].localeCompare(b[1]); } }[sort.value];
+		body.textContent = "";
+		DATA.slice().sort(by2).forEach(function (d) {
+			var tr = document.createElement("tr"); tr.dataset.c = d[0]; tr.tabIndex = 0;
+			[d[1], d[2], (d[2] / total * 100).toFixed(1) + "%", usd(d[3])].forEach(function (v, i) {
+				var td = document.createElement("td"); td.textContent = v;
+				if (!i) { var bar = document.createElement("i"); bar.style.width = d[2] / 164 * 100 + "%"; td.appendChild(bar); }
+				tr.appendChild(td);
+			});
+			var go = function () { touched = true; light(d[0], true); };
+			tr.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") go(); }); tr.addEventListener("focus", go); tr.addEventListener("click", go);
+			body.appendChild(tr);
+		});
+	}
+	body.addEventListener("pointerleave", function () { light(null); });
+	sort.addEventListener("change", rows);
+	cv.addEventListener("pointerdown", function (e) { if (e.button) return; touched = true; turn = null; vx = 0; held = { x: e.clientX, y: e.clientY, lon: lon, lat: lat, t: performance.now(), px: e.clientX }; cv.setPointerCapture(e.pointerId); cv.classList.add("held"); wake(); });
+	cv.addEventListener("pointermove", function (e) {
+		if (held) {
+			var k = 180 / Math.max(1, size), now = performance.now(), dt = Math.max(1, now - held.t);
+			lon = held.lon - (e.clientX - held.x) * k; lat = Math.max(-80, Math.min(80, held.lat + (e.clientY - held.y) * k));
+			vx = .7 * vx + .3 * (-(e.clientX - held.px) * k / dt); held.t = now; held.px = e.clientX; return;
+		}
+		if (e.pointerType !== "mouse") return;
+		var b = cv.getBoundingClientRect(), x = (e.clientX - b.left) * dpr, y = (e.clientY - b.top) * dpr, hit = null;
+		cx.setTransform(1, 0, 0, 1, 0, 0);
+		var inside = Math.hypot(e.clientX - b.left - size / 2, e.clientY - b.top - size / 2) <= size * .44;
+		cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		if (inside) for (var i = 0; i < paths.length; i++) if (cx.isPointInPath(paths[i][1], x, y, "evenodd")) { hit = paths[i][0]; break; }
+		light(hit);
+	});
+	function drop() { if (!held) return; if (performance.now() - held.t > 90 || calm) vx = 0; held = null; cv.classList.remove("held"); wake(); }
+	["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { cv.addEventListener(n, drop); });
+	cv.addEventListener("pointerleave", function () { if (!held) light(null); });
+	cv.addEventListener("keydown", function (e) {
+		var s = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key]; if (!s) return;
+		e.preventDefault(); touched = true; turn = null; vx = 0; lon += s[0]; lat = Math.max(-80, Math.min(80, lat + s[1])); paint();
+	});
+	new ResizeObserver(function () { paint(); }).observe(cv);
+	rows();
+	// The map is 109 KB, so it only loads when you get near it.
+	function start() { start = function () {}; fetch("assets/world.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { world = j; paint(); wake(); }).catch(function () { note.textContent = HINT = "The map couldn't load, but every country is in the table."; }); }
+	if ("IntersectionObserver" in window) {
+		new IntersectionObserver(function (e) { if (e[0].isIntersecting) start(); }, { rootMargin: "900px" }).observe(cv);
+		new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) wake(); }).observe(cv);
+	} else { seen = true; start(); }
+})();
+
 /* ── theme preview: each one is a real page using the CSS the extension writes ── */
 (function () {
-	var stage = document.getElementById("stage"), open = document.getElementById("themeOpen"), theme = "neon", kind = "project";
+	var stage = document.getElementById("stage"), open = document.getElementById("themeOpen"), theme = "neon", kind = "game";
 	function show() {
 		var url = "assets/themes/" + theme + "-" + kind + ".html", f = document.createElement("iframe");
 		var name = document.querySelector('#themeTags [data-t="' + theme + '"]').textContent;
-		f.setAttribute("sandbox", ""); f.title = name + " theme on a sample " + kind + " page"; f.src = url; f.style.opacity = 0;
+		f.setAttribute("sandbox", ""); f.title = name + " theme on a sample " + (kind === "project" ? "asset pack" : kind) + " page"; f.src = url; f.style.opacity = 0;
 		f.addEventListener("load", function () { if (f !== stage.lastElementChild) return; f.style.opacity = 1; while (stage.firstElementChild !== f) stage.firstElementChild.remove(); });
 		while (stage.children.length > 1) stage.lastElementChild.remove();
 		stage.appendChild(f); open.href = url;

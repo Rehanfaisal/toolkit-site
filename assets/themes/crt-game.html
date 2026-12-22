@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Retro CRT theme, sample game page</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+/* itch.io page theme — paste into Edit → Theme → Custom CSS. Requires CSS access. */
+@keyframes itk_bgstatic { 0%{background-position:0 0} 20%{background-position:-40px 30px} 40%{background-position:25px -35px} 60%{background-position:-30px -20px} 80%{background-position:35px 25px} 100%{background-position:0 0} }
+#wrapper { background-color: #04140a; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E"); background-size: 160px 160px; animation: itk_bgstatic 0.92s steps(1) infinite; }
+#wrapper::before { content:""; position: fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; background: rgba(34, 255, 102, 0.12); }
+#wrapper > * { position: relative; z-index: 1; }
+#wrapper #inner_column, #wrapper .inner_column { background: #07200f; max-width: 960px; padding: 22px 28px; border: 2px solid #1f7a3a; }
+#wrapper .header h1, #wrapper #profile_header h1, #wrapper #profile_header h2 { color: #7dff9b; font-family: 'VT323', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+#wrapper .formatted_description, #wrapper .user_profile.formatted { color: #9fe6b0; font-family: 'VT323', ui-monospace, 'Courier New', monospace; font-size: 18px; }
+#wrapper .formatted_description a, #wrapper .user_profile.formatted a { color: #7dff9b; }
+#wrapper a { transition: color .2s ease, text-shadow .2s ease; }
+#wrapper a:hover { color: #7dff9b; text-shadow: 0 0 8px #7dff9b; }
+#wrapper .game_cell { background: #07200f; border-radius: 0px; padding: 8px; border: 1px solid rgba(125, 255, 155, 0.35); }
+#wrapper .game_cell .game_title, #wrapper .game_cell .game_title a, #wrapper .game_cell .title { color: #7dff9b; font-family: 'VT323', ui-monospace, 'Courier New', monospace; }
+#wrapper .game_cell .game_text, #wrapper .game_cell .game_genre { color: #9fe6b0; }
+#wrapper .game_cell .game_author, #wrapper .game_cell .game_author a { color: #7dff9b; }
+#wrapper .footer, #wrapper .footer a { color: rgba(159, 230, 176, 0.65); }
+#wrapper .header h1, #wrapper #profile_header h1, #wrapper #profile_header h2 { text-shadow: 0 0 10px #22ff66, 0 0 20px #22ff66; }
+#wrapper .buy_btn, #wrapper a.button, #wrapper .download_btn { background: #22ff66; color: #04140a; border: none; border-radius: 0; padding: 11px 24px; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-align: center; text-decoration: none; box-sizing: border-box; vertical-align: middle; transition: transform .18s ease, box-shadow .2s ease, filter .2s ease; position: relative; overflow: hidden; }
+#wrapper .buy_btn:hover, #wrapper a.button:hover, #wrapper .download_btn:hover { box-shadow: 0 0 18px #22ff66, 0 0 32px rgba(34, 255, 102, 0.6); }
+#wrapper::after { content: ""; position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 99; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px); }
+#wrapper *, #wrapper a:hover { cursor: url("cursor-crt.png"), auto; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #04140a; }
+::-webkit-scrollbar-thumb { background: #7dff9b; border: 2px solid #04140a; }
+::-webkit-scrollbar-thumb:hover { background: #7dff9b; }
+@supports not selector(::-webkit-scrollbar) {
+html { scrollbar-color: #7dff9b #04140a; scrollbar-width: auto; }
+}
+#wrapper .custom-features{background:#07200f;padding:16px 20px;margin:18px 0;color:#9fe6b0;border:1px solid #7dff9b;border-radius:8px;}
+#wrapper .custom-features b{color:#7dff9b;font-size:18px;display:block;margin-bottom:8px}
+#wrapper .custom-feat{padding:5px 0 5px 26px;position:relative}
+#wrapper .custom-feat:before{content:"✓";position:absolute;left:0;color:#7dff9b;font-weight:bold}
+#wrapper .custom-sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:0 0 24px}
+#wrapper .custom-sb-cell{padding:16px 10px;text-align:center;background:linear-gradient(180deg,#07200f,rgba(7, 32, 15, 0.55));color:#9fe6b0;border:1px solid #7dff9b;border-radius:12px;transition:transform .16s ease,border-color .16s ease}
+#wrapper .custom-sb-cell:hover{transform:translateY(-3px);border-color:#7dff9b}
+#wrapper .custom-sb-num{display:block;font-size:26px;font-weight:900;line-height:1.1;color:#7dff9b}
+#wrapper .custom-sb-lab{display:block;margin-top:4px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#9fe6b0}
+#wrapper .custom-sb-hi .custom-sb-num{color:#7dff9b}
+#wrapper .custom-tags{margin:14px 0}
+#wrapper .custom-tag{display:inline-block;background:#07200f;color:#9fe6b0;padding:5px 14px;margin:4px 4px 0 0;font-size:13px;border:1px solid #7dff9b;border-radius:999px;}
+#wrapper .custom-tag:before{content:"#";color:#7dff9b;font-weight:bold;margin-right:2px}
+#wrapper details.custom-faq{margin:0 0 10px;background:#07200f;color:#9fe6b0;overflow:hidden;border:1px solid #7dff9b;border-radius:10px;}
+#wrapper summary.custom-faq-q{padding:14px 18px;cursor:pointer;font-weight:700;color:#7dff9b;list-style:none;transition:background .16s ease}
+#wrapper summary.custom-faq-q:hover{background:rgba(125, 255, 155, 0.12)}
+#wrapper summary.custom-faq-q::-webkit-details-marker{display:none}
+#wrapper summary.custom-faq-q::before{content:"\25B8";display:inline-block;margin-right:10px;color:#7dff9b;transition:transform .18s ease}
+#wrapper details.custom-faq[open] summary.custom-faq-q::before{transform:rotate(90deg)}
+#wrapper .custom-faq-a{display:block;margin:0;padding:0 18px 16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="wrapper"><div id="inner_column" class="inner_column"><div class="header"><h1>The Last Lighthouse</h1></div><div class="columns"><div class="left_col column"><div class="formatted_description"><p>The light went out three nights ago. Tonight something in the fog turned it back on. Climb the tower, feed your lantern, and <a>play the free demo</a> before you trust the radio.</p><div class="custom-features"><b>What you get</b><div class="custom-feat">About 3 hours, with 4 endings</div><div class="custom-feat">Windows, Mac and Linux</div><div class="custom-feat">Full controller support</div><div class="custom-feat">Free demo</div></div>
+
+<div class="custom-sb"><div class="custom-sb-cell"><b class="custom-sb-num">14</b><span class="custom-sb-lab">floors</span></div><div class="custom-sb-cell"><b class="custom-sb-num">4</b><span class="custom-sb-lab">endings</span></div><div class="custom-sb-cell custom-sb-hi"><b class="custom-sb-num">1</b><span class="custom-sb-lab">lantern</span></div></div><p>Questions players ask:</p><details class="custom-faq"><summary class="custom-faq-q">Is it very scary?</summary><p class="custom-faq-a"><span>It builds slowly. There are two loud moments.</span></p></details>
+<details class="custom-faq"><summary class="custom-faq-q">Can I stream it?</summary><p class="custom-faq-a"><span>Yes, please do.</span></p></details>
+<details class="custom-faq"><summary class="custom-faq-q">Will it run on my laptop?</summary><p class="custom-faq-a"><span>If it can play videos, it can run this.</span></p></details>
+
+<div class="custom-tags"><span class="custom-tag">horror</span><span class="custom-tag">lighthouse</span><span class="custom-tag">atmospheric</span><span class="custom-tag">pixel-art</span></div></div><div class="buy_row"><a class="buy_btn">Download</a></div></div><div class="right_col column"><img class="screenshot" src="g0.png" alt=""><img class="screenshot" src="g1.png" alt=""><img class="screenshot" src="g3.png" alt=""></div></div><div class="footer"><a>itch.io</a> · Report</div></div></div>
+</body>
+</html>
