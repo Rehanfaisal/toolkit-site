@@ -37,7 +37,7 @@
 	<div class="wrap">
 		<a class="crumb" href="/">← toolkit.rehandev.xyz</a>
 		<h1>Privacy Policy</h1>
-		<p class="updated">Last updated: December 22, 2026</p>
+		<p class="updated">Last updated: December 23, 2026</p>
 
 		<div class="hl">
 			<p style="margin:0;"><b>The short version:</b> your itch.io analytics data is processed <b>locally in your browser</b> and is not uploaded to our servers. We store only your account email, the small settings you sync, and a licence record if you buy Pro. We never sell data. Payments are handled by Paddle — we never see your card details.</p>
@@ -55,6 +55,7 @@
 			<tr><td>Licence record, only if you buy Pro: licence key, purchase email, plan, status, renewal date, and Paddle customer and subscription IDs</td><td>Cloudflare (Workers and KV storage), received from Paddle</td><td>Unlocking Pro and letting you manage or cancel it</td></tr>
 			<tr><td>Game title &amp; short description (only when you click the AI suggestion button)</td><td>Sent through our Cloudflare Worker to Google's Gemini API for that request; we don't save it</td><td>Generating title/tagline suggestions you asked for</td></tr>
 			<tr><td>Payment &amp; billing details</td><td><b>Paddle.com</b> (merchant of record) — never on our systems</td><td>Processing subscriptions, invoices and tax</td></tr>
+			<tr><td>Trailer video (this site only, and only after you press play)</td><td>YouTube</td><td>Playing the video</td></tr>
 			<tr><td>Basic website analytics (this site only)</td><td>Google Analytics</td><td>Understanding site traffic</td></tr>
 		</table>
 		<p>The extension requests permissions only for itch.io pages and the Google sign-in and sync services listed above. It also contacts our Cloudflare Worker for licences and AI suggestions. It does not read your browsing history or activity on other websites.</p>
@@ -80,6 +81,7 @@
 			<li><b>Cloudflare</b> — licence records, and passing on AI suggestion requests</li>
 			<li><b>Google Firebase / Firestore</b> — authentication and settings sync</li>
 			<li><b>Google Gemini API</b> — on-demand AI suggestions</li>
+			<li><b>YouTube</b> — plays the trailer on this website, loaded only when you press play</li>
 			<li><b>Google Analytics</b> — website traffic statistics (website only, not the extension)</li>
 		</ul>
 

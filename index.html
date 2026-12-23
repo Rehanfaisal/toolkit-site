@@ -133,6 +133,14 @@
 		.rest h3 { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 		.rest p { color: var(--muted); margin-top: 4px; max-width: 52ch; }
 
+		/* ── trailer ── */
+		.video { position: relative; aspect-ratio: 16 / 9; margin-top: 34px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #000; }
+		.video a, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+		.video img { width: 100%; height: 100%; object-fit: cover; }
+		.play { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 14px; background: var(--amber); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); transition: transform .15s; }
+		.play::after { content: ""; position: absolute; left: 35px; top: 27px; border-left: 30px solid var(--on-amber); border-block: 19px solid transparent; }
+		.video a:hover .play { transform: scale(1.07); }
+
 		/* ── buyer globe ── */
 		.buyers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
 		.panel { background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 22px; min-width: 0; }
@@ -261,6 +269,8 @@
 			.bar p span { display: none; }
 			.buy { padding: 22px 18px; }
 			.panel { padding: 16px 12px; }
+			.play { transform: scale(.7); }
+			.video a:hover .play { transform: scale(.74); }
 			.panel table { font-size: .88rem; }
 			.panel th, .panel td { padding-inline: 5px; }
 			.panel th { font-size: .78rem; }
@@ -289,7 +299,7 @@
 			<p>Every square is a real <span id="heroKind">game</span> tagged <b id="heroTag">horror</b> on itch.io. When you pick a tag, itch doesn't tell you how many people picked it first. <b>Itch Toolkit does</b>, along with a lot more that helps your game or asset pack get found.</p>
 			<div class="cta">
 				<a class="btn solid js-install" href="#pricing">Add to Chrome, it's free</a>
-				<a class="btn line" href="#inside">See what it shows you</a>
+				<a class="btn line" id="watch" href="#trailer">Watch the trailer</a>
 			</div>
 			<p class="fine">Works on the itch.io pages you're already logged in to. Never asks for your password.</p>
 		</div>
@@ -318,6 +328,11 @@
 </header>
 
 <main id="inside">
+
+<section id="trailer"><div class="wrap">
+	<h2>Watch the trailer</h2>
+	<div class="video" id="video"><a href="https://youtu.be/jmJ_-xeY7NA" target="_blank" rel="noopener" aria-label="Play the Creator Toolkit trailer, 50 seconds"><img src="assets/trailer.webp" width="1280" height="720" alt="A tower of glowing amber cubes rising out of a dark field of thousands, beside the words Get your game found on itch.io" /><span class="play" aria-hidden="true"></span></a></div>
+</div></section>
 
 <section><div class="wrap">
 	<h2>For games and for asset packs</h2>
@@ -748,6 +763,22 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 	// Watch the element, not the window: a scrollbar appearing changes one and not the other.
 	var last = field.clientWidth, wait = 0;
 	new ResizeObserver(function () { if (field.clientWidth === last) return; last = field.clientWidth; clearTimeout(wait); wait = setTimeout(build, 100); }).observe(field);
+})();
+
+/* ── trailer: YouTube only loads after a click ── */
+(function () {
+	var box = document.getElementById("video"), link = box.querySelector("a");
+	function play(e) {
+		if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if (e.currentTarget === link) e.preventDefault();
+		if (box.querySelector("iframe")) return;
+		var f = document.createElement("iframe");
+		f.src = "https://www.youtube-nocookie.com/embed/jmJ_-xeY7NA?autoplay=1&rel=0";
+		f.title = "Creator Toolkit trailer"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
+		link.replaceWith(f); f.focus({ preventScroll: true });
+	}
+	link.addEventListener("click", play);
+	document.getElementById("watch").addEventListener("click", play);
 })();
 
 /* ── buyer globe: same map and behaviour as the extension, with example sales ── */
