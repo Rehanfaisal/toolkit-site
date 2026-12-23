@@ -127,6 +127,25 @@
 		.stage { position: relative; height: 640px; }
 		.stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+		/* ── picture links ── */
+		.pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 30px; }
+		.pics .panel { padding: 18px; }
+		.pics .label { color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+		.piclist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+		.piclist button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); text-align: left; cursor: pointer; }
+		.piclist button:hover { border-color: #434957; }
+		.piclist button[aria-pressed="true"] { border-color: var(--amber); }
+		.piclist img { width: 62px; height: 38px; object-fit: cover; border-radius: 4px; image-rendering: pixelated; flex: none; }
+		.piclist span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: .86rem/1.3 ui-monospace, Consolas, monospace; color: var(--muted); }
+		.piclist button[aria-pressed="true"] span { color: var(--text); }
+		.picview { display: flex; flex-direction: column; }
+		.picpage { flex: 1; display: grid; place-items: end center; min-height: 270px; padding: 0 22px; border-radius: 8px; overflow: hidden; background: #0b0e14 center / cover; image-rendering: pixelated; }
+		.picpage div { width: min(330px, 100%); padding: 18px 20px 20px; border-radius: 10px 10px 0 0; background: rgba(13, 16, 23, .93); }
+		.picpage b { font: 600 1.45rem/1.1 var(--pixel); }
+		.picpage p { color: var(--muted); font-size: .94rem; margin-top: 4px; }
+		.piccode { margin-top: 12px; padding: 12px 14px; border-radius: 7px; background: var(--bg); font: .86rem/1.7 ui-monospace, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
+		.piccode em { font-style: normal; color: var(--amber); }
+
 		/* ── everything else ── */
 		.rest { columns: 2; column-gap: 60px; margin-top: 38px; }
 		.rest li { list-style: none; break-inside: avoid; padding: 17px 0; border-top: 1px solid var(--line); }
@@ -257,7 +276,7 @@
 			.themes { grid-template-columns: minmax(0, 1fr); }
 			.themes .tags { flex-direction: row; }
 			.stage { height: 560px; }
-			.both, .buyers { grid-template-columns: minmax(0, 1fr); }
+			.both, .buyers, .pics { grid-template-columns: minmax(0, 1fr); }
 			.table-wrap { max-height: 380px; }
 			nav .txt { display: none; }
 		}
@@ -387,6 +406,7 @@
 		<h2>Find out where you're buried</h2>
 		<p class="copy">Being indexed isn't enough if you're on page 900. Tag check-up looks up your project on every tag it uses. This turret pack is lost among 60,018 on <b>pixel-art</b>, and fourth on <b>turret</b>. Games work the same way: 118,966 are tagged <b>horror</b>, but only 178 are tagged <b>lighthouse</b>.</p>
 		<p class="copy">It shows which tags brought visitors, which ones are wasting one of your slots, and gives you a better list to paste in.</p>
+		<p class="copy"><a href="/tag-report/">See how crowded 100 popular tags are</a></p>
 	</div>
 	<div><a class="shot" href="assets/shots/tags.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/tags.webp" width="1600" height="1340" alt="Tag check-up: turret is on page 1 at number 4, while pixel-art, 2d, top-down and sprites are buried" /></a></div>
 </div></section>
@@ -476,9 +496,28 @@
 		<p class="headmark"><span class="mark free">Free</span></p>
 		<h2>A real editor for your page</h2>
 		<p class="copy">itch gives you a tiny text box for custom CSS. Toolkit opens it in a proper editor, on the same page, with colours, line numbers, find, and one-click tidy up.</p>
-		<p class="copy">It also lists the images on your page, so you can copy a link instead of hunting for it.</p>
+		<p class="copy">Want your own art as the background? The pictures on your project are listed right under the code. Click one and <b>its link is copied</b>, ready to paste.</p>
 	</div>
 	<div><a class="shot" href="assets/shots/css-editor.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/shots/css-editor.webp" width="1640" height="1600" alt="The CSS editor with coloured code, line numbers and Format, Minify, Find, Wrap and Copy buttons" /></a></div>
+</div>
+<div class="wrap">
+	<div class="pics">
+		<div class="panel">
+			<p class="label">Pictures on this page (5). Click one to use it.</p>
+			<div class="piclist" id="picList">
+			<button type="button" aria-pressed="true" data-g="g0" data-n="Lighthouse Keep"><img src="assets/themes/g0.png" width="160" height="96" loading="lazy" alt="" /><span>https://img.itch.zone/bGlnaHRob3VzZQ/794x1000/kT4vQe.png</span></button>
+			<button type="button" aria-pressed="false" data-g="g5" data-n="Little Acre"><img src="assets/themes/g5.png" width="160" height="96" loading="lazy" alt="" /><span>https://img.itch.zone/ZmFybXN0ZWFk/794x1000/Wm82Hs.png</span></button>
+			<button type="button" aria-pressed="false" data-g="g2" data-n="Sky Hop"><img src="assets/themes/g2.png" width="160" height="96" loading="lazy" alt="" /><span>https://img.itch.zone/c2t5aXNsYW5k/794x1000/p0ZxRd.png</span></button>
+			<button type="button" aria-pressed="false" data-g="g4" data-n="Long Orbit"><img src="assets/themes/g4.png" width="160" height="96" loading="lazy" alt="" /><span>https://img.itch.zone/bG9uZ29yYml0/794x1000/Yc7fLn.png</span></button>
+			<button type="button" aria-pressed="false" data-g="g3" data-n="Slime Crypt"><img src="assets/themes/g3.png" width="160" height="96" loading="lazy" alt="" /><span>https://img.itch.zone/c2xpbWVjcnlwdA/794x1000/a9TuKb.png</span></button>
+			</div>
+		</div>
+		<div class="panel picview">
+			<div class="picpage" id="picPage" style="background-image:url(assets/themes/g0.png)"><div><b id="picName">Lighthouse Keep</b><p>A sample game page</p></div></div>
+			<p class="piccode">#wrapper { background: url(<em id="picUrl">https://img.itch.zone/bGlnaHRob3VzZQ/794x1000/kT4vQe.png</em>); }</p>
+		</div>
+	</div>
+	<p class="cap">Try it. In Toolkit, a click copies the link and you paste it into your CSS. These games and links are made up.</p>
 </div></section>
 
 <section><div class="wrap">
@@ -589,7 +628,7 @@
 				<tr><th scope="row">Payments, your share and sale results</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">Comment inbox</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">Tag counts and saved tags while you edit</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-				<tr><th scope="row">CSS editor inside itch</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+				<tr><th scope="row">CSS editor inside itch, with links to your pictures</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
 				<tr><th scope="row">Watchlist</th><td>3 projects</td><td class="yes">Unlimited</td></tr>
 				<tr><th scope="row">Page widgets</th><td>3 types</td><td class="yes">All</td></tr>
 				<tr><th scope="row">Tag check-up and tag research</th><td class="no">No</td><td class="yes">Yes</td></tr>
@@ -629,7 +668,7 @@
 
 <footer><div class="wrap">
 	<div class="links">
-		<a href="#rules">itch.io's rules</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a>
+		<a href="/tag-report/">Tag report</a><a href="#rules">itch.io's rules</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a>
 		<a href="https://www.rehandev.xyz/">rehandev.xyz</a><a href="mailto:rehanfaisal123@gmail.com">Contact</a>
 	</div>
 	<p>© 2026 RehanDev. Itch Toolkit is an independent tool, not affiliated with or endorsed by itch corp.</p>
@@ -910,6 +949,14 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 
 /* ── theme preview: each one is a real page using the CSS the extension writes ── */
 (function () {
+	document.querySelectorAll("#picList button").forEach(function (b, i, all) {
+		b.addEventListener("click", function () {
+			all.forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+			document.getElementById("picPage").style.backgroundImage = "url(assets/themes/" + b.dataset.g + ".png)";
+			document.getElementById("picName").textContent = b.dataset.n;
+			document.getElementById("picUrl").textContent = b.lastElementChild.textContent;
+		});
+	});
 	var stage = document.getElementById("stage"), open = document.getElementById("themeOpen"), theme = "neon", kind = "game";
 	function show() {
 		var url = "assets/themes/" + theme + "-" + kind + ".html", f = document.createElement("iframe");
