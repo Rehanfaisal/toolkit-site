@@ -184,14 +184,16 @@
 		/* ── pricing ── */
 		.price-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 60px; margin-top: 42px; align-items: start; }
 		.buy { border: 2px solid var(--amber); border-radius: 12px; background: var(--raised); padding: 28px; position: sticky; top: 90px; }
-		.period { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 9px; background: var(--bg); }
+		.period { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 5px; border-radius: 9px; background: var(--bg); }
 		.period button { min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
 		.period button[aria-pressed="true"] { background: #2b303b; color: var(--text); }
 		.amount { display: flex; align-items: baseline; gap: 10px; margin-top: 24px; }
-		.amount b { font: 600 4.2rem/1 var(--pixel); font-variant-numeric: tabular-nums; }
+		.amount b { font: 700 4rem/1 var(--body); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 		.amount span { color: var(--muted); }
 		.billed { min-height: 1.6em; margin-top: 6px; color: var(--muted); }
 		.buy .btn { width: 100%; margin-top: 20px; min-height: 54px; font-size: 1.05rem; }
+		.rise { margin-top: 16px; padding: 13px 15px; border-radius: 8px; background: rgba(242, 183, 5, .1); color: var(--text); font-size: .97rem; }
+		.rise b { color: var(--amber); }
 		.buy .terms { margin-top: 14px; color: var(--quiet); font-size: .94rem; }
 		.steps { list-style: none; counter-reset: s; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
 		.steps li { counter-increment: s; position: relative; padding: 5px 0 5px 32px; color: var(--muted); }
@@ -559,18 +561,21 @@
 <section id="pricing"><div class="wrap">
 	<div class="head">
 		<h2>Start free. Go Pro when you want the answers.</h2>
-		<p class="copy">Free isn't a trial. Analytics, payments and the inbox stay free, with no project limit.</p>
+		<p class="copy">Free isn't a trial. Analytics, payments and the inbox stay free, with no project limit. I'm still building Toolkit, and <b>every update is included</b>, whichever plan you're on.</p>
 	</div>
 	<div class="price-grid">
 		<div class="buy">
-			<div class="period" role="group" aria-label="Billing period">
-				<button type="button" id="tabAnnual" aria-pressed="true">Yearly, save 60%</button>
-				<button type="button" id="tabMonthly" aria-pressed="false">Monthly</button>
+			<div class="period" role="group" aria-label="Choose a plan">
+				<button type="button" data-plan="yearly" aria-pressed="true">Yearly</button>
+				<button type="button" data-plan="monthly" aria-pressed="false">Monthly</button>
+				<button type="button" data-plan="lifetime" aria-pressed="false">Lifetime</button>
 			</div>
-			<div class="amount"><b id="priceAmt">$2</b><span>per month</span></div>
-			<p class="billed" id="billedNote">$24 billed once a year</p>
+			<div class="amount"><b id="priceAmt">$2</b><span id="pricePer">per month</span></div>
+			<p class="billed" id="billedNote">$24 billed once a year. That's 60% less than monthly.</p>
 			<button type="button" class="btn solid" data-buy>Get Pro</button>
-			<p class="terms">Secure checkout by Paddle. Cancel anytime and keep Pro until your paid time runs out. Sales are final, so <b>try the free version first</b>. <a href="/refunds/">Refund policy</a></p>
+			<p class="terms"><b>No refunds</b>, except where the law gives you one, so try the free version first. <a href="/refunds/">Refund policy</a></p>
+			<p class="terms"><span id="planNote">Renews every year. Cancel anytime and keep Pro until your paid time runs out.</span> Secure checkout by Paddle.</p>
+			<div class="rise" id="rise"><b>Prices go up on 1 April 2027.</b> New customers will pay $7 a month, $39 a year or $79 for lifetime. Subscribe before then and you keep today's price for as long as you stay subscribed.</div>
 			<ol class="steps">
 				<li><b>Add the extension</b> to Chrome and sign in.</li>
 				<li><b>Buy Pro with the same email.</b></li>
@@ -604,6 +609,10 @@
 	<div>
 		<details><summary>Do you see my itch.io password?</summary><p>No, and there's nowhere to type it. Toolkit reads the itch.io pages you're already logged in to, in your own browser.</p></details>
 		<details><summary>Where does my sales data go?</summary><p>Nowhere. Your analytics and payments are read and kept in your browser. If you make an account, only your email and the settings you sync are stored. AI suggestions send the project's title and short description, and only when you ask for them. The <a href="/privacy/">privacy policy</a> has the details.</p></details>
+		<details><summary>Is Toolkit still being updated?</summary><p>Yes. I use it for my own projects, so I keep fixing and adding to it. Updates arrive by themselves through Chrome, and new Pro features are included in every Pro plan. I don't promise specific features or dates, so buy it for what it does today.</p></details>
+		<details><summary>What does lifetime mean?</summary><p>You pay once and keep Pro for as long as Creator Toolkit is offered, updates included. There's nothing to renew or cancel. If you already subscribe and switch to lifetime, cancel the old subscription yourself so it doesn't renew.</p></details>
+		<details><summary>What happens to my price on 1 April?</summary><p>Nothing, if you're already subscribed. Your price stays the same for as long as your subscription keeps running. If you cancel and come back later, you'll pay the price at that time.</p></details>
+		<details><summary>Can I get a refund?</summary><p>No. Pro unlocks as soon as you pay, so sales are final. The exceptions are billing mistakes, like being charged twice, and any refund right the law gives you where you live. Try the free version first, for as long as you like. The <a href="/refunds/">refund policy</a> has the details.</p></details>
 		<details><summary>Can I cancel?</summary><p>Yes, from the extension or your Paddle receipt. You keep Pro until the end of the time you've paid for.</p></details>
 		<details><summary>What happens to my page if I stop paying?</summary><p>Nothing. Anything you've pasted into itch.io stays there and it's yours. You just can't copy new themes or blocks.</p></details>
 		<details><summary>Will this get me more sales?</summary><p>I can't promise that. It shows you what's going on, like a tag that buries you or a project that left search. Fixing it is up to you.</p></details>
@@ -941,17 +950,31 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 	var PADDLE_TOKEN = "live_f706862fbb2b9c6820160ae0180";   // live client-side token (public)
 	var PRICE_MONTHLY = "pri_01m89ys1pysay3qp6yp3b74w4k";   // $5 / month
 	var PRICE_YEARLY  = "pri_01m89yt2jmhwvwxr3yc2bj8xx6";   // $24 / year
+	var PRICE_LIFETIME = "pri_01mah2s52ya74ajw2sq2vx88fb";  // $59 once
+	// Changing prices on 1 April 2027? Update these texts, the ids above and the notice in #rise.
+	var PLANS = {
+		yearly:   { id: PRICE_YEARLY, amt: "$2", per: "per month", bill: "$24 billed once a year. That's 60% less than monthly.", note: "Renews every year. Cancel anytime and keep Pro until your paid time runs out." },
+		monthly:  { id: PRICE_MONTHLY, amt: "$5", per: "per month", bill: "Billed every month.", note: "Renews every month. Cancel anytime and keep Pro until your paid time runs out." },
+		lifetime: { id: PRICE_LIFETIME, amt: "$59", per: "once", bill: "One payment. No subscription, nothing to renew.", note: "Pro for as long as Creator Toolkit is offered." }
+	};
+	// Each discount code only works on one plan, so only send it with that plan.
+	var CODE_PLAN = { X6JF0ZCRLE: "monthly", TRY50: "monthly", FOUNDER50: "yearly" };
 
 	// ── Billing toggle (yearly default) ── before Paddle, so it works if Paddle is blocked
-	var annual = true;
+	var codePlan = PREFILL_CODE ? CODE_PLAN[PREFILL_CODE.toUpperCase()] : null;
+	var plan = PLANS[PARAMS.get("plan")] ? PARAMS.get("plan") : codePlan || "yearly", tabs = document.querySelectorAll("[data-plan]");
 	function render() {
-		document.getElementById("tabAnnual").setAttribute("aria-pressed", annual);
-		document.getElementById("tabMonthly").setAttribute("aria-pressed", !annual);
-		document.getElementById("priceAmt").textContent = annual ? "$2" : "$5";
-		document.getElementById("billedNote").textContent = annual ? "$24 billed once a year" : "Billed monthly";
+		var p = PLANS[plan];
+		tabs.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.plan === plan); });
+		document.getElementById("priceAmt").textContent = p.amt;
+		document.getElementById("pricePer").textContent = p.per;
+		document.getElementById("billedNote").textContent = p.bill;
+		document.getElementById("planNote").textContent = p.note;
 	}
-	document.getElementById("tabAnnual").addEventListener("click", function () { annual = true; render(); });
-	document.getElementById("tabMonthly").addEventListener("click", function () { annual = false; render(); });
+	tabs.forEach(function (b) { b.addEventListener("click", function () { plan = b.dataset.plan; render(); }); });
+	render();
+	// The notice is only true until the day itself.
+	if (new Date() >= new Date(2027, 3, 1)) document.getElementById("rise").hidden = true;
 
 	function buy(priceId) {
 		if (!CAN_BUY) { showSoon(); return; }
@@ -962,10 +985,10 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 		};
 		// Same email as the extension login means Pro unlocks there on its own.
 		if (PREFILL_EMAIL) opts.customer = { email: PREFILL_EMAIL };
-		if (PREFILL_CODE) opts.discountCode = PREFILL_CODE;
+		if (PREFILL_CODE && (codePlan ? codePlan === plan : plan !== "lifetime")) opts.discountCode = PREFILL_CODE;
 		Paddle.Checkout.open(opts);
 	}
-	document.querySelector("[data-buy]").addEventListener("click", function () { buy(annual ? PRICE_YEARLY : PRICE_MONTHLY); });
+	document.querySelector("[data-buy]").addEventListener("click", function () { buy(PLANS[plan].id); });
 
 	var ACTIVATE_URL = "https://itch-toolkit.theadventureworld786.workers.dev/activate"; // Cloudflare Worker (D:\toolkit-backend\worker)
 	function showLicenseKey(ptxn) {
