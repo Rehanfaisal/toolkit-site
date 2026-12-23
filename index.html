@@ -213,6 +213,8 @@
 		.buy .btn { width: 100%; margin-top: 20px; min-height: 54px; font-size: 1.05rem; }
 		.rise { margin-top: 16px; padding: 13px 15px; border-radius: 8px; background: rgba(242, 183, 5, .1); color: var(--text); font-size: .97rem; }
 		.rise b { color: var(--amber); }
+		.offer { margin: 14px 0 0; padding: 12px 15px; border: 1px solid var(--amber); border-radius: 8px; color: var(--text); font-size: .97rem; }
+		.offer b { display: block; color: var(--amber); font-size: 1.08rem; }
 		.buy .terms { margin-top: 14px; color: var(--quiet); font-size: .94rem; }
 		.steps { list-style: none; counter-reset: s; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
 		.steps li { counter-increment: s; position: relative; padding: 5px 0 5px 32px; color: var(--muted); }
@@ -611,6 +613,7 @@
 			</div>
 			<div class="amount"><b id="priceAmt">$2</b><span id="pricePer">per month</span></div>
 			<p class="billed" id="billedNote">$24 billed once a year. That's 60% less than monthly.</p>
+			<div class="offer" id="offer" hidden><b>Launch offer: $12 for your first year</b> Then $24 a year. For the first 50 people, until 31 January 2027. It's applied for you at checkout.</div>
 			<button type="button" class="btn solid" data-buy>Get Pro</button>
 			<p class="terms"><b>No refunds</b>, except where the law gives you one, so try the free version first. <a href="/refunds/">Refund policy</a></p>
 			<p class="terms"><span id="planNote">Renews every year. Cancel anytime and keep Pro until your paid time runs out.</span> Secure checkout by Paddle.</p>
@@ -1005,10 +1008,14 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 		lifetime: { id: PRICE_LIFETIME, amt: "$59", per: "once", bill: "One payment. No subscription, nothing to renew.", note: "Pro for as long as Creator Toolkit is offered." }
 	};
 	// Each discount code only works on one plan, so only send it with that plan.
-	var CODE_PLAN = { X6JF0ZCRLE: "monthly", TRY50: "monthly", FOUNDER50: "yearly" };
+	// This is public: never list a private code here. Links with a private code say &plan=, or open on monthly.
+	var CODE_PLAN = { TRY50: "monthly", FOUNDER50: "yearly" };
+	// Launch offer on yearly, applied without typing a code. All 50 uses gone before the end date? Set LAUNCH_ON to false.
+	var LAUNCH_CODE = "FOUNDER50";
+	var LAUNCH_ON = Date.now() < Date.UTC(2027, 0, 31, 23, 59); // same end time as in Paddle
 
 	// ── Billing toggle (yearly default) ── before Paddle, so it works if Paddle is blocked
-	var codePlan = PREFILL_CODE ? CODE_PLAN[PREFILL_CODE.toUpperCase()] : null;
+	var codePlan = PREFILL_CODE ? CODE_PLAN[PREFILL_CODE.toUpperCase()] || (PLANS[PARAMS.get("plan")] ? PARAMS.get("plan") : "monthly") : null;
 	var plan = PLANS[PARAMS.get("plan")] ? PARAMS.get("plan") : codePlan || "yearly", tabs = document.querySelectorAll("[data-plan]");
 	function render() {
 		var p = PLANS[plan];
@@ -1017,6 +1024,12 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 		document.getElementById("pricePer").textContent = p.per;
 		document.getElementById("billedNote").textContent = p.bill;
 		document.getElementById("planNote").textContent = p.note;
+		document.getElementById("offer").hidden = codeFor(plan) !== LAUNCH_CODE;
+	}
+	// A code from the link wins on its own plan; otherwise yearly gets the launch offer.
+	function codeFor(which) {
+		if (PREFILL_CODE && codePlan === which) return PREFILL_CODE.toUpperCase() === LAUNCH_CODE ? (LAUNCH_ON ? LAUNCH_CODE : null) : PREFILL_CODE;
+		return LAUNCH_ON && which === "yearly" ? LAUNCH_CODE : null;
 	}
 	tabs.forEach(function (b) { b.addEventListener("click", function () { plan = b.dataset.plan; render(); }); });
 	render();
@@ -1032,7 +1045,8 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 		};
 		// Same email as the extension login means Pro unlocks there on its own.
 		if (PREFILL_EMAIL) opts.customer = { email: PREFILL_EMAIL };
-		if (PREFILL_CODE && (codePlan ? codePlan === plan : plan !== "lifetime" || PARAMS.get("plan") === "lifetime")) opts.discountCode = PREFILL_CODE;
+		var code = codeFor(plan);
+		if (code) opts.discountCode = code;
 		Paddle.Checkout.open(opts);
 	}
 	document.querySelector("[data-buy]").addEventListener("click", function () { buy(PLANS[plan].id); });
