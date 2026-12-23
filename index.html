@@ -1032,7 +1032,7 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 		};
 		// Same email as the extension login means Pro unlocks there on its own.
 		if (PREFILL_EMAIL) opts.customer = { email: PREFILL_EMAIL };
-		if (PREFILL_CODE && (codePlan ? codePlan === plan : plan !== "lifetime")) opts.discountCode = PREFILL_CODE;
+		if (PREFILL_CODE && (codePlan ? codePlan === plan : plan !== "lifetime" || PARAMS.get("plan") === "lifetime")) opts.discountCode = PREFILL_CODE;
 		Paddle.Checkout.open(opts);
 	}
 	document.querySelector("[data-buy]").addEventListener("click", function () { buy(PLANS[plan].id); });
