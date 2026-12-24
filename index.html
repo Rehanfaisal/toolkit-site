@@ -1,13 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+	<!-- Other pages only learn which site you came from, not the full address (it can hold an email) -->
+	<meta name="referrer" content="strict-origin" />
 	<!-- Google tag (gtag.js) -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=G-VVY3N3JDCJ"></script>
 	<script>
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
 		gtag('js', new Date());
-		gtag('config', 'G-VVY3N3JDCJ');
+		// The extension's Get Pro link carries an email, and the thank-you address a purchase id.
+		// Neither may reach Google, so it gets a cleaned address (codes are dropped too).
+		function cleanAddress() {
+			var u = new URL(location.href), q = u.searchParams;
+			if (q.has('email') && !q.has('utm_source')) { q.set('utm_source', 'extension'); q.set('utm_medium', 'get_pro'); }
+			['email', 'code', '_ptxn'].forEach(function (k) { q.delete(k); });
+			return u.href;
+		}
+		gtag('config', 'G-VVY3N3JDCJ', { page_location: cleanAddress() });
 	</script>
 
 	<meta charset="utf-8" />
@@ -716,7 +726,10 @@ var CAN_BUY = !!(STORE_URL || PREFILL_EMAIL || PREFILL_CODE);
 
 function showSoon() { var d = document.getElementById("soon"); if (d.showModal) d.showModal(); }
 document.querySelectorAll(".js-install").forEach(function (a) {
-	if (STORE_URL) { a.href = STORE_URL; a.target = "_blank"; a.rel = "noopener"; }
+	if (STORE_URL) {
+		a.href = STORE_URL; a.target = "_blank"; a.rel = "noopener";
+		a.addEventListener("click", function () { gtag("event", "add_to_chrome"); });
+	}
 	else a.addEventListener("click", function (e) { e.preventDefault(); showSoon(); });
 });
 
@@ -1083,6 +1096,22 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 	});
 	if (PARAMS.get("_ptxn")) showLicenseKey(PARAMS.get("_ptxn"));
 
+	// Tells Google Analytics about the checkout: plan, amount and the end of the order id. Never a name or email.
+	// Free orders (100% codes) are "free_order", so "purchase" only counts real money. Paddle stays the source of truth.
+	function track(name, d) {
+		try {
+			var id = ((d.items || [])[0] || {}).price_id, t = d.totals || {}, which = "other";
+			Object.keys(PLANS).forEach(function (k) { if (PLANS[k].id === id) which = k; });
+			var value = Math.round(((+t.total || 0) - (+t.tax || 0)) * 100) / 100;
+			var info = { currency: d.currency_code || "USD", value: value, plan: which, items: [{ item_id: which, item_name: "Pro " + which, price: value, quantity: 1 }] };
+			if (name === "purchase") {
+				info.transaction_id = String(d.transaction_id).slice(-8);
+				if (!(+t.total > 0)) name = "free_order";
+			}
+			gtag("event", name, info);
+		} catch (err) {} // counting must never get in the way of a purchase
+	}
+
 	if (typeof Paddle !== "undefined") {
 		if (PADDLE_ENV === "sandbox") Paddle.Environment.set("sandbox");
 		Paddle.Initialize({
@@ -1090,10 +1119,13 @@ document.querySelectorAll(".js-install").forEach(function (a) {
 			// Paddle does NOT add the transaction id to a successUrl redirect, so the
 			// key has to be fetched from here, where checkout.completed hands it over.
 			eventCallback: function (e) {
+				if (e && e.name === "checkout.loaded" && e.data) track("begin_checkout", e.data);
 				if (!e || e.name !== "checkout.completed" || !e.data || !e.data.transaction_id) return;
 				var txn = e.data.transaction_id;
+				track("purchase", e.data);
 				// Keep it in the address bar: a refresh or a bookmark shows the key again.
-				history.replaceState(null, "", "/?purchase=success&_ptxn=" + encodeURIComponent(txn));
+				// Called on the prototype because Google Analytics hooks history.replaceState and would record the id.
+				History.prototype.replaceState.call(history, null, "", "/?purchase=success&_ptxn=" + encodeURIComponent(txn));
 				setTimeout(function () {
 					try { Paddle.Checkout.close(); } catch (err) {}
 					showLicenseKey(txn);
